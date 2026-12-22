@@ -18,11 +18,11 @@ export function ChoiceGroup<T extends string>({
   return (
     <fieldset>
       <legend className="sr-only">{legend}</legend>
-      <div className="inline-flex rounded-sm border border-field">
+      <div className="inline-flex border-[1.5px] border-pen bg-box">
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex min-h-11 cursor-pointer items-center border-l border-field px-3 text-sm font-medium first:border-l-0 has-checked:bg-ink has-checked:text-floor has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+            className="flex h-8 cursor-pointer items-center border-l-[1.5px] border-pen px-2 font-semibold text-pen first:border-l-0 has-checked:bg-cover has-checked:text-on-cover has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-pen"
           >
             <input
               type="radio"

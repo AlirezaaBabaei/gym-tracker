@@ -26,7 +26,7 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <Dialog title={title} onClose={onCancel}>
-      <div className="grid gap-5 px-4 pb-4">
+      <div className="grid gap-4 px-3 pb-4">
         <div>{children}</div>
         <div className="flex flex-wrap gap-2">
           <Button variant={confirmVariant} disabled={busy} onClick={onConfirm}>

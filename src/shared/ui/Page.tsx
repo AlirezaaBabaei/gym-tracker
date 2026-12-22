@@ -4,26 +4,22 @@ import { Link } from 'react-router';
 type PageProps = {
   title: string;
   back?: { to: string; label: string };
-  actions?: ReactNode;
   children: ReactNode;
 };
 
-export function Page({ title, back, actions, children }: PageProps) {
+/** Content starts right of the margin line. Use `outdentStyles` to write in the margin. */
+export function Page({ title, back, children }: PageProps) {
   return (
-    <div className="px-4 pt-4 pb-10 md:px-10 md:pt-8">
+    <div className="pr-2 pb-12 pl-10 md:pr-8">
       <title>{`${title} · Gym Tracker`}</title>
-      {back && (
-        <Link
-          to={back.to}
-          className="inline-flex min-h-11 items-center font-medium text-ink-soft underline underline-offset-4 hover:text-ink"
-        >
-          {back.label}
-        </Link>
-      )}
-      <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-4xl leading-none md:text-5xl">{title}</h1>
-        {actions}
-      </header>
+      <div className="flex h-8 items-end">
+        {back && (
+          <Link to={back.to} className="underline underline-offset-4 hover:decoration-2">
+            {back.label}
+          </Link>
+        )}
+      </div>
+      <h1 className="mb-4 max-w-160 break-words">{title}</h1>
       {children}
     </div>
   );

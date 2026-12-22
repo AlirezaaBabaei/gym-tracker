@@ -1,57 +1,88 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/libre-franklin/wght.css';
+@import '@fontsource/nanum-pen-script/latin-400.css';
 
 /*
- * One font (Archivo) used at two widths, and one accent: a highlighter yellow
- * that only ever means "done" or "do this next". Exercise names and numbers run
- * condensed so a whole set fits on a phone; everything else runs at normal width.
+ * The app is a squared-paper training notebook.
+ *
+ * - Pen (handwriting, blue) is what the user wrote, and page headings.
+ * - Print is everything the app says: labels, buttons, help.
+ * - Pencil is a suggestion that hasn't been written down yet.
+ * - Red pen only ever marks a record or a warning.
+ *
+ * One paper square is 26px, which is 4 spacing units (h-4, py-4, leading-4).
+ * Keep heights to multiples of 4 units so that writing sits on the lines.
  */
 :root {
   color-scheme: light dark;
-  --floor: #f1f2ef;
-  --sheet: #fbfbf9;
-  --ink: #161816;
-  --ink-soft: #575d57;
-  --rule: #cdd1ca;
-  --field: #868d85;
-  --danger: #ab2219;
-  --chart-line: #8a6a00;
+  --paper: #fdfefe;
+  --box: #ffffff;
+  --grid: #dfeaf1;
+  --margin-line: #e58a8f;
+  --pen: #1d3fa6;
+  --pencil: #67738c;
+  --print: #36424e;
+  --red-pen: #c62832;
+  --cover: #1d3fa6;
+  --on-cover: #ffffff;
 }
 
+/* The same notebook under a lamp at night. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --floor: #151716;
-    --sheet: #1e2120;
-    --ink: #eceee9;
-    --ink-soft: #a2a9a1;
-    --rule: #363b37;
-    --field: #737b73;
-    --danger: #ff8d7e;
-    --chart-line: #f5c518;
+    --paper: #18202d;
+    --box: #111824;
+    --grid: #222d3e;
+    --margin-line: #8c4a55;
+    --pen: #a9c2ff;
+    --pencil: #8f9db5;
+    --print: #cfd7e2;
+    --red-pen: #ff8d8d;
+    --cover: #2c4fb8;
   }
 }
 
 @theme inline {
+  --spacing: 6.5px;
+
   --color-*: initial;
   --color-transparent: transparent;
-  --color-floor: var(--floor);
-  --color-sheet: var(--sheet);
-  --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-rule: var(--rule);
-  --color-field: var(--field);
-  --color-danger: var(--danger);
-  --color-chart-line: var(--chart-line);
-  --color-mark: #f5c518;
-  --color-on-mark: #161816;
+  --color-paper: var(--paper);
+  --color-box: var(--box);
+  --color-margin-line: var(--margin-line);
+  --color-pen: var(--pen);
+  --color-pencil: var(--pencil);
+  --color-print: var(--print);
+  --color-red-pen: var(--red-pen);
+  --color-cover: var(--cover);
+  --color-on-cover: var(--on-cover);
 
-  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --font-print: 'Libre Franklin Variable', system-ui, sans-serif;
+  --font-pen: 'Nanum Pen Script', 'Segoe Print', 'Bradley Hand', cursive;
+
+  --text-*: initial;
+  --text-sm: 14px;
+  --text-sm--line-height: 26px;
+  --text-base: 16px;
+  --text-base--line-height: 26px;
+  /* Handwriting runs small for its size. */
+  --text-note: 26px;
+  --text-note--line-height: 26px;
+  --text-line: 34px;
+  --text-line--line-height: 52px;
+  --text-number: 40px;
+  --text-number--line-height: 52px;
+  --text-title: 46px;
+  --text-title--line-height: 52px;
+
   --radius-*: initial;
-  --radius-sm: 3px;
 }
 
-@utility condensed {
-  font-stretch: 75%;
+@utility squared-paper {
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 26px 26px local,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 26px 26px local,
+    var(--paper);
 }
 
 @utility pb-safe {
@@ -60,32 +91,39 @@
 
 @layer base {
   body {
-    @apply bg-floor font-sans text-ink antialiased;
+    @apply font-print text-base text-print antialiased squared-paper;
   }
 
   h1,
   h2,
   h3 {
-    @apply font-bold condensed;
+    @apply font-pen text-pen;
+  }
+
+  h1 {
+    @apply text-title;
+  }
+
+  h2,
+  h3 {
+    @apply text-line;
   }
 
   button,
-  select,
-  [role='button'] {
+  select {
     cursor: pointer;
   }
 
   :focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--pen);
     outline-offset: 2px;
   }
 
   ::placeholder {
-    color: var(--ink-soft);
+    color: var(--pencil);
     opacity: 1;
   }
 
-  /* Number inputs are typed, not stepped. */
   input::-webkit-search-cancel-button {
     display: none;
   }

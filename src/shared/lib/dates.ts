@@ -13,6 +13,11 @@ export function formatDay(iso: string, now = new Date()): string {
   return date.getFullYear() === now.getFullYear() ? day.format(date) : dayWithYear.format(date);
 }
 
+/** The day of the month, such as "21". */
+export function formatDayNumber(iso: string): string {
+  return String(new Date(iso).getDate());
+}
+
 export function formatMonth(iso: string): string {
   return month.format(new Date(iso));
 }

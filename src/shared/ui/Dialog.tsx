@@ -5,7 +5,7 @@ type DialogProps = {
   title: string;
   onClose: () => void;
   children: ReactNode;
-  /** "sheet" fills the phone screen; "prompt" is a small question. */
+  /** "sheet" fills the phone screen; "prompt" is a small question with its own buttons. */
   size?: 'sheet' | 'prompt';
 };
 
@@ -29,23 +29,23 @@ export function Dialog({ title, onClose, children, size = 'prompt' }: DialogProp
         onClose();
       }}
       className={cn(
-        'm-auto flex-col bg-floor text-ink backdrop:bg-on-mark/60 open:flex',
+        'm-auto flex-col text-print backdrop:bg-[#0b1220]/50 open:flex',
         size === 'sheet'
-          ? 'h-dvh max-h-none w-full max-w-none sm:h-[80dvh] sm:max-w-xl sm:rounded-sm'
-          : 'w-[calc(100%-2rem)] max-w-md rounded-sm',
+          ? 'h-dvh max-h-none w-full max-w-none squared-paper sm:h-[80dvh] sm:max-w-100'
+          : 'w-[calc(100%-26px)] max-w-72 border-[1.5px] border-pen bg-box',
       )}
     >
-      <div className="flex items-center justify-between gap-4 px-4 pt-3 pb-2">
-        <h2 id={titleId} className="text-2xl">
-          {title}
-        </h2>
-        <button
-          type="button"
-          onClick={onClose}
-          className="-mr-2 min-h-11 px-2 font-medium text-ink-soft hover:text-ink"
-        >
-          Close
-        </button>
+      <div className="flex items-end justify-between gap-4 px-3 pt-2">
+        <h2 id={titleId}>{title}</h2>
+        {size === 'sheet' && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="-mr-2 h-8 px-2 underline underline-offset-4 hover:decoration-2"
+          >
+            Close
+          </button>
+        )}
       </div>
       {children}
     </dialog>

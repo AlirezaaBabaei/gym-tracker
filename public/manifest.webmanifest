@@ -3,7 +3,7 @@
   "short_name": "Gym Tracker",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f1f2ef",
-  "theme_color": "#f1f2ef",
+  "background_color": "#fdfefe",
+  "theme_color": "#fdfefe",
   "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }

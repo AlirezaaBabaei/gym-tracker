@@ -9,44 +9,55 @@ const NAV_ITEMS = [
   { to: '/settings', label: 'Settings' },
 ];
 
-/** A bar along the bottom on phones, a column on the left on wider screens. */
+/**
+ * A page of the notebook next to its cover. On phones the cover is a bar along
+ * the bottom, and it makes way for the workout page's own buttons.
+ */
 export function AppLayout() {
   const { pathname } = useLocation();
   const { draft } = useDraft();
+  const isLogging = draft !== null && pathname === '/workout';
   const showResume = draft !== null && pathname !== '/workout' && pathname !== '/';
 
   return (
     <div className="flex min-h-dvh flex-col md:flex-row">
-      <main className="min-w-0 flex-1 md:order-last">
-        <Outlet />
+      <main className="relative min-w-0 flex-1 md:order-last">
+        <div aria-hidden="true" className="absolute inset-y-0 left-8 w-[1.5px] bg-margin-line" />
+        <div className="relative">
+          <Outlet />
+        </div>
       </main>
-      <div className="sticky bottom-0 border-t border-ink bg-floor pb-safe md:top-0 md:h-dvh md:w-52 md:shrink-0 md:border-t-0 md:border-r md:px-4 md:py-8">
-        <p className="mb-6 hidden px-3 text-xl font-bold condensed md:block">Gym Tracker</p>
+      <div
+        className={cn(
+          'sticky bottom-0 bg-cover pb-safe text-on-cover md:top-0 md:h-dvh md:w-32 md:shrink-0 md:pt-8 md:pl-2',
+          isLogging && 'max-md:hidden',
+        )}
+      >
+        <p className="mr-2 mb-4 hidden h-12 items-center justify-center bg-box font-pen text-line text-pen md:flex">
+          Gym Tracker
+        </p>
         {showResume && (
           <Link
             to="/workout"
-            className="flex min-h-12 items-center justify-between gap-3 bg-mark px-4 text-on-mark md:mb-4 md:rounded-sm md:px-3"
+            className="flex h-8 items-center justify-between gap-2 border-b border-on-cover/30 px-2 underline-offset-4 hover:underline md:mr-2 md:mb-4 md:h-auto md:flex-col md:items-start md:gap-0 md:border-0"
           >
-            <span className="truncate text-lg font-semibold condensed">{draft.name}</span>
-            <span className="text-sm font-semibold">Continue</span>
+            <span className="max-w-full truncate font-pen text-line">{draft.name}</span>
+            <span className="font-semibold">Continue</span>
           </Link>
         )}
         <nav aria-label="Main">
-          <ul className="grid grid-cols-4 md:grid-cols-1 md:gap-1">
+          <ul className="grid grid-cols-4 md:grid-cols-1">
             {NAV_ITEMS.map(({ to, label }) => (
               <li key={to}>
                 <NavLink
                   to={to}
                   end={to === '/'}
-                  className={({ isActive }) => {
-                    const current = isActive || (to === '/' && pathname === '/workout');
-                    return cn(
-                      'flex h-14 items-center justify-center border-t-4 text-sm md:h-11 md:justify-start md:border-t-0 md:border-l-4 md:px-3 md:text-base',
-                      current
-                        ? 'border-ink font-bold'
-                        : 'border-transparent font-medium text-ink-soft hover:text-ink',
-                    );
-                  }}
+                  className={({ isActive }) =>
+                    cn(
+                      'mb-1 flex h-8 items-center justify-center text-sm font-semibold underline-offset-4 outline-offset-[-4px] outline-current! hover:underline md:mb-0 md:justify-start md:px-2 md:text-base',
+                      (isActive || (to === '/' && pathname === '/workout')) && 'bg-paper text-pen',
+                    )
+                  }
                 >
                   {label}
                 </NavLink>
