@@ -58,6 +58,7 @@ A few decisions worth knowing:
 - **The workout in progress lives on the device.** It is sent to the database once, when finished, so a poor signal in the gym can’t lose a set.
 - **Weights are stored in kilograms** and converted for display.
 - **Records are worked out from history**, not stored, so deleting a workout corrects them.
+- **The design is a squared-paper notebook.** Handwriting is what you wrote, print is what the app says, and red marks records and warnings. One square is 26px, or 4 spacing units; `src/app/styles.css` explains the rest.
 - **Each user can only reach their own rows.** The database enforces this with row level security.
 
 ## Checks
