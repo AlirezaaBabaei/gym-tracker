@@ -1,40 +1,51 @@
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
 import { useState } from 'react';
-import { Button } from '@/shared/ui/Button';
-import { SelectField, TextField } from '@/shared/ui/Field';
 import { ErrorMessage } from '@/shared/ui/Message';
-import { EQUIPMENT, MUSCLES, type Exercise, type NewExercise } from '../exercise';
+import { SelectField } from '@/shared/ui/SelectField';
+import { EQUIPMENT, MUSCLES, type Equipment, type Exercise, type NewExercise } from '../exercise';
 import { useAddExercise } from '../useExercises';
+import { EquipmentPicture } from './EquipmentPicture';
 
 type NewExerciseFormProps = {
   initialName: string;
+  initialEquipment: Equipment;
   onCreated: (exercise: Exercise) => void;
   onCancel: () => void;
 };
 
-export function NewExerciseForm({ initialName, onCreated, onCancel }: NewExerciseFormProps) {
+export function NewExerciseForm({
+  initialName,
+  initialEquipment,
+  onCreated,
+  onCancel,
+}: NewExerciseFormProps) {
   const addExercise = useAddExercise();
   const [exercise, setExercise] = useState<NewExercise>({
     name: initialName,
     muscle: 'chest',
-    equipment: 'barbell',
+    equipment: initialEquipment,
   });
 
   return (
-    <form
-      className="grid max-w-72 gap-4"
+    <Box
+      component="form"
+      sx={{ display: 'grid', gap: 2.5, maxWidth: 440, pt: 1 }}
       onSubmit={(event) => {
         event.preventDefault();
         const name = exercise.name.trim();
         if (name) addExercise.mutate({ ...exercise, name }, { onSuccess: onCreated });
       }}
     >
+      <EquipmentPicture equipment={exercise.equipment} size={120} />
       <TextField
         label="Name"
         required
-        maxLength={80}
         autoComplete="off"
         value={exercise.name}
         onChange={(event) => setExercise({ ...exercise, name: event.target.value })}
+        slotProps={{ htmlInput: { maxLength: 80 } }}
       />
       <SelectField
         label="Main muscle"
@@ -51,12 +62,12 @@ export function NewExerciseForm({ initialName, onCreated, onCancel }: NewExercis
       {addExercise.isError && (
         <ErrorMessage>The exercise wasn’t saved. Check your connection and try again.</ErrorMessage>
       )}
-      <div className="flex gap-2">
-        <Button type="submit" variant="primary" disabled={addExercise.isPending}>
+      <Box sx={{ display: 'flex', gap: 1 }}>
+        <Button type="submit" variant="contained" disabled={addExercise.isPending}>
           Save exercise
         </Button>
         <Button onClick={onCancel}>Cancel</Button>
-      </div>
-    </form>
+      </Box>
+    </Box>
   );
 }

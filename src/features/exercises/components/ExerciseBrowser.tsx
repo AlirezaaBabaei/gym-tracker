@@ -1,14 +1,21 @@
+import Search from '@mui/icons-material/Search';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import InputAdornment from '@mui/material/InputAdornment';
+import List from '@mui/material/List';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
 import { useState, type ReactNode } from 'react';
-import { Button } from '@/shared/ui/Button';
-import { SelectField, TextField } from '@/shared/ui/Field';
 import { ErrorMessage, Loading } from '@/shared/ui/Message';
-import { EQUIPMENT, equipmentLabel, muscleLabel, MUSCLES, type Exercise } from '../exercise';
+import { SelectField } from '@/shared/ui/SelectField';
+import { equipmentLabel, muscleLabel, MUSCLES, type Exercise } from '../exercise';
 import { NO_FILTER, searchExercises } from '../searchExercises';
 import { useExercises } from '../useExercises';
+import { EquipmentFilter } from './EquipmentFilter';
+import { EquipmentPicture } from './EquipmentPicture';
 import { NewExerciseForm } from './NewExerciseForm';
 
 const MUSCLE_OPTIONS = [{ value: 'all', label: 'All muscles' }, ...MUSCLES] as const;
-const EQUIPMENT_OPTIONS = [{ value: 'all', label: 'All equipment' }, ...EQUIPMENT] as const;
 const PAGE_SIZE = 60;
 
 type ExerciseBrowserProps = {
@@ -34,6 +41,7 @@ export function ExerciseBrowser({ renderRow, onCreated, recentIds = [] }: Exerci
     return (
       <NewExerciseForm
         initialName={filter.query}
+        initialEquipment={filter.equipment === 'all' ? 'barbell' : filter.equipment}
         onCreated={(exercise) => {
           setCreating(false);
           onCreated(exercise);
@@ -50,33 +58,38 @@ export function ExerciseBrowser({ renderRow, onCreated, recentIds = [] }: Exerci
     : recentIds.flatMap((id) => exercises.find((exercise) => exercise.id === id) ?? []);
 
   return (
-    <div>
-      <div className="mb-4 grid max-w-160 grid-cols-2 gap-x-2 gap-y-2 sm:grid-cols-[2fr_1fr_1fr]">
+    <Box>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '2fr 1fr' }, gap: 1.5 }}>
         <TextField
-          className="col-span-2 sm:col-span-1"
-          label="Search exercises"
-          hideLabel
           type="search"
           placeholder="Search exercises"
           autoComplete="off"
           value={filter.query}
           onChange={(event) => changeFilter({ query: event.target.value })}
+          slotProps={{
+            htmlInput: { 'aria-label': 'Search exercises' },
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Search />
+                </InputAdornment>
+              ),
+            },
+          }}
         />
         <SelectField
           label="Muscle"
-          hideLabel
           options={MUSCLE_OPTIONS}
           value={filter.muscle}
           onChange={(muscle) => changeFilter({ muscle })}
         />
-        <SelectField
-          label="Equipment"
-          hideLabel
-          options={EQUIPMENT_OPTIONS}
+      </Box>
+      <Box sx={{ mt: 1, mb: 2 }}>
+        <EquipmentFilter
           value={filter.equipment}
           onChange={(equipment) => changeFilter({ equipment })}
         />
-      </div>
+      </Box>
 
       {isPending && <Loading label="Loading exercises" />}
       {isError && (
@@ -84,32 +97,40 @@ export function ExerciseBrowser({ renderRow, onCreated, recentIds = [] }: Exerci
       )}
 
       {recent.length > 0 && (
-        <section className="mb-4">
-          <h3>Recent</h3>
+        <Box component="section" sx={{ mb: 3 }}>
+          <Typography variant="h3" component="h2">
+            Recent
+          </Typography>
           <ExerciseList exercises={recent} renderRow={renderRow} />
-        </section>
+        </Box>
       )}
 
       {!isPending && (
         <section>
-          {recent.length > 0 && <h3>All exercises</h3>}
+          {recent.length > 0 && (
+            <Typography variant="h3" component="h2">
+              All exercises
+            </Typography>
+          )}
           <ExerciseList exercises={results.slice(0, limit)} renderRow={renderRow} />
           {results.length > limit && (
-            <Button className="mt-4 w-full" onClick={() => setLimit(limit + PAGE_SIZE)}>
+            <Button variant="outlined" fullWidth onClick={() => setLimit(limit + PAGE_SIZE)}>
               Show more ({results.length - limit} left)
             </Button>
           )}
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p>
+          <Box sx={{ mt: 3, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
+            <Typography>
               {results.length === 0
                 ? 'No exercise matches that search.'
                 : 'Not the move you’re looking for?'}
-            </p>
-            <Button onClick={() => setCreating(true)}>Add your own</Button>
-          </div>
+            </Typography>
+            <Button variant="outlined" onClick={() => setCreating(true)}>
+              Add your own
+            </Button>
+          </Box>
         </section>
       )}
-    </div>
+    </Box>
   );
 }
 
@@ -117,20 +138,23 @@ type ExerciseListProps = Pick<ExerciseBrowserProps, 'renderRow'> & { exercises: 
 
 function ExerciseList({ exercises, renderRow }: ExerciseListProps) {
   return (
-    <ul>
+    <List>
       {exercises.map((exercise) => (
         <li key={exercise.id}>
           {renderRow(
             exercise,
             <>
-              <span className="truncate font-semibold">{exercise.name}</span>
-              <span className="text-sm">
-                {muscleLabel(exercise.muscle)}, {equipmentLabel(exercise.equipment).toLowerCase()}
-              </span>
+              <EquipmentPicture equipment={exercise.equipment} size={52} />
+              <Box sx={{ minWidth: 0 }}>
+                <Typography sx={{ fontWeight: 600, lineHeight: 1.3 }}>{exercise.name}</Typography>
+                <Typography variant="body2" color="textSecondary">
+                  {muscleLabel(exercise.muscle)}, {equipmentLabel(exercise.equipment).toLowerCase()}
+                </Typography>
+              </Box>
             </>,
           )}
         </li>
       ))}
-    </ul>
+    </List>
   );
 }

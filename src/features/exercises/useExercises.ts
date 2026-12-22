@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useUser } from '@/features/auth/authContext';
 import { newId } from '@/shared/lib/newId';
 import { customExerciseStore } from './data/customExerciseStore';
-import type { Exercise, NewExercise } from './exercise';
+import type { Equipment, Exercise, NewExercise } from './exercise';
 
 async function loadCatalog(): Promise<Exercise[]> {
   const { default: catalog } = await import('./data/catalog.json');
@@ -32,6 +32,16 @@ export function useExercises() {
     isPending: catalog.isPending || custom.isPending,
     isError: catalog.isError || custom.isError,
   };
+}
+
+/** Looks up what an exercise in someone's history is done with. */
+export function useEquipmentLookup(): (exerciseId: string) => Equipment {
+  const { exercises } = useExercises();
+  const equipmentById = useMemo(
+    () => new Map(exercises.map((exercise) => [exercise.id, exercise.equipment])),
+    [exercises],
+  );
+  return (exerciseId) => equipmentById.get(exerciseId) ?? 'other';
 }
 
 export function useAddExercise() {
