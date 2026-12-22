@@ -35,7 +35,17 @@ Workouts logged before this stay in the browser. They are not moved to your acco
 
 ## Put it online
 
-`npm run build` writes a static site to `dist`. Any static host works if it serves `index.html` for unknown paths. Set the two `VITE_` variables there, and add the site’s address to the Supabase URL settings.
+These steps use [Vercel](https://vercel.com), whose free plan covers personal, non-commercial use.
+
+1. Set up Supabase as above, and merge the code into `main`.
+2. In Vercel, choose **Add New > Project** and import this repository. It recognises Vite by itself.
+3. Before deploying, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` under **Environment Variables**, with the same values as in `.env.local`.
+4. Deploy, and copy the site’s address.
+5. In Supabase, under **Authentication > URL Configuration**, make that address the site URL and add `<address>/new-password` as a redirect URL.
+
+Supabase’s built-in email only reaches members of your Supabase organization, two messages an hour. Before other people sign up, [connect an email service](https://supabase.com/docs/guides/auth/auth-smtp).
+
+Any other static host works too: `npm run build` writes the site to `dist`, and the host must serve `index.html` for unknown paths.
 
 ## Code layout
 
