@@ -12,8 +12,9 @@ type ProgressChartProps = {
   formatValue: (value: number) => string;
 };
 
-const HEIGHT = 220;
-const PADDING = { top: 14, right: 12, bottom: 28, left: 48 };
+/** One paper square. Every value on the axis is two squares apart. */
+const SQUARE = 26;
+const PADDING = { top: SQUARE, right: SQUARE / 2, bottom: SQUARE, left: SQUARE * 2 };
 
 export function ProgressChart({ points, label, formatValue }: ProgressChartProps) {
   const [ref, width] = useElementWidth<HTMLDivElement>(600);
@@ -23,11 +24,13 @@ export function ProgressChart({ points, label, formatValue }: ProgressChartProps
   const values = points.map((point) => point.value);
   const times = points.map((point) => Date.parse(point.date));
   const ticks = niceTicks(Math.min(...values), Math.max(...values));
+  const height = PADDING.top + (ticks.length - 1) * SQUARE * 2 + PADDING.bottom;
+  const best = values.indexOf(Math.max(...values));
   const x = linearScale(
     [Math.min(...times), Math.max(...times)],
     [PADDING.left, width - PADDING.right],
   );
-  const y = linearScale([ticks[0] ?? 0, ticks.at(-1) ?? 1], [HEIGHT - PADDING.bottom, PADDING.top]);
+  const y = linearScale([ticks[0] ?? 0, ticks.at(-1) ?? 1], [height - PADDING.bottom, PADDING.top]);
   const marks = points.map((point) => ({
     ...point,
     x: x(Date.parse(point.date)),
@@ -53,16 +56,16 @@ export function ProgressChart({ points, label, formatValue }: ProgressChartProps
 
   return (
     <div ref={ref}>
-      <p className="mb-2" aria-live="polite">
-        <span className="text-3xl font-bold condensed">{formatValue(active.value)}</span>{' '}
-        <span className="text-ink-soft">{formatDay(active.date)}</span>
+      <p aria-live="polite">
+        <span className="font-pen text-number text-pen">{formatValue(active.value)}</span>{' '}
+        <span className="text-sm">{formatDay(active.date)}</span>
       </p>
       <svg
         role="img"
         aria-label={`${label}, ${points.length} workouts, from ${formatValue(first.value)} to ${formatValue(last.value)}. Use the arrow keys to step through them.`}
         tabIndex={0}
         width={width}
-        height={HEIGHT}
+        height={height}
         className="block touch-pan-y"
         onPointerMove={selectNearest}
         onPointerDown={selectNearest}
@@ -76,27 +79,27 @@ export function ProgressChart({ points, label, formatValue }: ProgressChartProps
               x2={width - PADDING.right}
               y1={y(tick)}
               y2={y(tick)}
-              className="stroke-rule"
+              className="stroke-pencil/30"
             />
             <text
               x={PADDING.left - 8}
               y={y(tick)}
               textAnchor="end"
               dominantBaseline="middle"
-              className="fill-ink-soft text-xs tabular-nums"
+              className="fill-print text-sm tabular-nums"
             >
               {tick.toLocaleString('en')}
             </text>
           </g>
         ))}
-        <text x={PADDING.left} y={HEIGHT - 6} className="fill-ink-soft text-xs">
+        <text x={PADDING.left} y={height - 6} className="fill-print text-sm">
           {formatDay(first.date)}
         </text>
         <text
           x={width - PADDING.right}
-          y={HEIGHT - 6}
+          y={height - 6}
           textAnchor="end"
-          className="fill-ink-soft text-xs"
+          className="fill-print text-sm"
         >
           {formatDay(last.date)}
         </text>
@@ -104,8 +107,8 @@ export function ProgressChart({ points, label, formatValue }: ProgressChartProps
           x1={active.x}
           x2={active.x}
           y1={PADDING.top}
-          y2={HEIGHT - PADDING.bottom}
-          className="stroke-field"
+          y2={height - PADDING.bottom}
+          className="stroke-pencil"
         />
         <polyline
           points={marks.map((mark) => `${mark.x},${mark.y}`).join(' ')}
@@ -113,15 +116,29 @@ export function ProgressChart({ points, label, formatValue }: ProgressChartProps
           strokeWidth={2}
           strokeLinejoin="round"
           strokeLinecap="round"
-          className="stroke-chart-line"
+          className="stroke-pen"
         />
-        <circle
-          cx={active.x}
-          cy={active.y}
-          r={5}
-          strokeWidth={2}
-          className="fill-chart-line stroke-floor"
-        />
+        {marks.map((mark, index) => (
+          <path
+            key={mark.date}
+            d={`M${mark.x - 4} ${mark.y - 4}l8 8m0-8l-8 8`}
+            strokeWidth={index === activeIndex ? 3.5 : 2}
+            strokeLinecap="round"
+            className="stroke-pen"
+          />
+        ))}
+        {marks[best] && (
+          <ellipse
+            cx={marks[best].x}
+            cy={marks[best].y}
+            rx={12}
+            ry={10}
+            fill="none"
+            strokeWidth={2}
+            transform={`rotate(-14 ${marks[best].x} ${marks[best].y})`}
+            className="stroke-red-pen"
+          />
+        )}
       </svg>
     </div>
   );

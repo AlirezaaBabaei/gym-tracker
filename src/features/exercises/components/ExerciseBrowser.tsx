@@ -51,7 +51,7 @@ export function ExerciseBrowser({ renderRow, onCreated, recentIds = [] }: Exerci
 
   return (
     <div>
-      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-[2fr_1fr_1fr]">
+      <div className="mb-4 grid max-w-160 grid-cols-2 gap-x-2 gap-y-2 sm:grid-cols-[2fr_1fr_1fr]">
         <TextField
           className="col-span-2 sm:col-span-1"
           label="Search exercises"
@@ -84,22 +84,22 @@ export function ExerciseBrowser({ renderRow, onCreated, recentIds = [] }: Exerci
       )}
 
       {recent.length > 0 && (
-        <section className="mb-6">
-          <h3 className="mb-1 text-lg">Recent</h3>
+        <section className="mb-4">
+          <h3>Recent</h3>
           <ExerciseList exercises={recent} renderRow={renderRow} />
         </section>
       )}
 
       {!isPending && (
         <section>
-          {recent.length > 0 && <h3 className="mb-1 text-lg">All exercises</h3>}
+          {recent.length > 0 && <h3>All exercises</h3>}
           <ExerciseList exercises={results.slice(0, limit)} renderRow={renderRow} />
           {results.length > limit && (
             <Button className="mt-4 w-full" onClick={() => setLimit(limit + PAGE_SIZE)}>
               Show more ({results.length - limit} left)
             </Button>
           )}
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
             <p>
               {results.length === 0
                 ? 'No exercise matches that search.'
@@ -117,14 +117,14 @@ type ExerciseListProps = Pick<ExerciseBrowserProps, 'renderRow'> & { exercises: 
 
 function ExerciseList({ exercises, renderRow }: ExerciseListProps) {
   return (
-    <ul className="border-t border-rule">
+    <ul>
       {exercises.map((exercise) => (
-        <li key={exercise.id} className="border-b border-rule">
+        <li key={exercise.id}>
           {renderRow(
             exercise,
             <>
-              <span className="text-lg leading-tight font-semibold condensed">{exercise.name}</span>
-              <span className="shrink-0 text-right text-sm text-ink-soft">
+              <span className="truncate font-semibold">{exercise.name}</span>
+              <span className="text-sm">
                 {muscleLabel(exercise.muscle)}, {equipmentLabel(exercise.equipment).toLowerCase()}
               </span>
             </>,

@@ -56,7 +56,7 @@ export function SignInPage() {
   return (
     <AuthLayout title={TITLES[mode]}>
       {submit.data ? (
-        <p role="status" className="border-l-4 border-mark py-1 pl-3">
+        <p role="status" className="font-semibold">
           {submit.data}
         </p>
       ) : (
@@ -95,7 +95,7 @@ export function SignInPage() {
           </Button>
         </form>
       )}
-      <div className="-mx-2 flex flex-wrap justify-between">
+      <div className="-mx-1 flex flex-wrap justify-between">
         {mode === 'sign-in' ? (
           <>
             <Button variant="quiet" onClick={() => switchTo('sign-up')}>

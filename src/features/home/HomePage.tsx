@@ -17,14 +17,14 @@ export function HomePage() {
 
   return (
     <Page title="Train">
-      <div className="grid max-w-3xl gap-8">
+      <div className="grid gap-4">
         <section aria-label="This week">
           <WeekStrip workouts={workouts ?? []} />
         </section>
 
         <Button
           variant="primary"
-          className="min-h-14 text-lg"
+          className="h-12 max-w-100"
           onClick={() => {
             start();
             void navigate('/workout');
@@ -34,7 +34,7 @@ export function HomePage() {
         </Button>
 
         <section>
-          <h2 className="mb-2 text-2xl">Last workouts</h2>
+          <h2>Last workouts</h2>
           {isPending && <Loading label="Loading your workouts" />}
           {isError && (
             <ErrorMessage>Your workouts couldn’t be loaded. Check your connection.</ErrorMessage>
@@ -46,7 +46,7 @@ export function HomePage() {
         </section>
 
         {!isSupabaseConfigured && (
-          <p className="text-sm text-ink-soft">
+          <p className="max-w-100 text-sm">
             Workouts are saved in this browser only. Clearing its data deletes them.
           </p>
         )}

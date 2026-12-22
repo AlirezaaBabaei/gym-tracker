@@ -13,7 +13,7 @@ export function HistoryPage() {
   const { data: workouts, isPending, isError } = useWorkouts();
   return (
     <Page title="History">
-      <div className="grid max-w-3xl gap-8">
+      <div className="grid gap-4">
         {isPending && <Loading label="Loading your workouts" />}
         {isError && (
           <ErrorMessage>Your workouts couldn’t be loaded. Check your connection.</ErrorMessage>
@@ -21,9 +21,9 @@ export function HistoryPage() {
         {workouts?.length === 0 && <p>Finished workouts are listed here, newest first.</p>}
         {groupByMonth(workouts ?? []).map(([month, monthWorkouts]) => (
           <section key={month}>
-            <h2 className="mb-2 flex items-baseline justify-between text-2xl">
+            <h2 className="flex max-w-160 items-end justify-between gap-2">
               {month}
-              <span className="text-sm font-normal text-ink-soft">
+              <span className="font-print text-sm text-print">
                 {monthWorkouts.length} {monthWorkouts.length === 1 ? 'workout' : 'workouts'}
               </span>
             </h2>

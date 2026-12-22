@@ -1,24 +1,30 @@
 import { Link } from 'react-router';
 import { countSets, type Workout } from '@/features/workouts/workout';
-import { formatDay } from '@/shared/lib/dates';
+import { formatDay, formatDayNumber } from '@/shared/lib/dates';
+import { marginRowStyles } from '@/shared/ui/marginStyles';
 
+/** One entry per workout, with its day of the month written in the margin. */
 export function WorkoutList({ workouts }: { workouts: Workout[] }) {
   return (
-    <ul className="border-t border-rule">
+    <ul className="max-w-160">
       {workouts.map((workout) => {
         const sets = countSets(workout);
         return (
-          <li key={workout.id} className="border-b border-rule">
-            <Link to={`/history/${workout.id}`} className="block py-3 hover:bg-sheet">
-              <span className="flex items-baseline justify-between gap-4">
-                <span className="text-xl font-semibold condensed">{workout.name}</span>
-                <span className="shrink-0 text-sm text-ink-soft">
-                  {formatDay(workout.startedAt)}
-                </span>
+          <li key={workout.id} className="mb-4">
+            <Link to={`/history/${workout.id}`} className={`${marginRowStyles} group`}>
+              <span aria-hidden="true" className="text-center font-pen text-line text-pen">
+                {formatDayNumber(workout.startedAt)}
               </span>
-              <span className="line-clamp-2 text-sm text-ink-soft">
-                {sets} {sets === 1 ? 'set' : 'sets'}:{' '}
-                {workout.exercises.map((exercise) => exercise.exerciseName).join(', ')}
+              <span className="min-w-0">
+                <span className="block truncate font-pen text-line text-pen decoration-[1.5px] underline-offset-4 group-hover:underline">
+                  {workout.name}
+                </span>
+                <span className="block text-sm">
+                  {formatDay(workout.startedAt)}, {sets} {sets === 1 ? 'set' : 'sets'}
+                </span>
+                <span className="block truncate text-sm">
+                  {workout.exercises.map((exercise) => exercise.exerciseName).join(', ')}
+                </span>
               </span>
             </Link>
           </li>

@@ -7,7 +7,7 @@ export function ExercisesPage() {
   const navigate = useNavigate();
   return (
     <Page title="Exercises">
-      <div className="max-w-3xl">
+      <div>
         <ExerciseBrowser
           renderRow={(exercise, content) => (
             <Link to={`/exercises/${exercise.id}`} className={exerciseRowStyles}>

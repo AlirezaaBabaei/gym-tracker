@@ -21,7 +21,7 @@ export function NewExerciseForm({ initialName, onCreated, onCancel }: NewExercis
 
   return (
     <form
-      className="grid max-w-md gap-4"
+      className="grid max-w-72 gap-4"
       onSubmit={(event) => {
         event.preventDefault();
         const name = exercise.name.trim();

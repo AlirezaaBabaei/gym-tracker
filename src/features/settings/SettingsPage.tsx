@@ -18,19 +18,19 @@ export function SettingsPage() {
   const unit = useWeightUnit();
   return (
     <Page title="Settings">
-      <div className="grid max-w-xl gap-8">
+      <div className="grid max-w-100 gap-4">
         <section>
-          <h2 className="mb-2 text-2xl">Weights</h2>
+          <h2>Weights</h2>
           <ChoiceGroup legend="Weight unit" options={UNITS} value={unit} onChange={setWeightUnit} />
-          <p className="mt-2 text-sm text-ink-soft">
+          <p className="mt-2">
             Past workouts are converted. A workout in progress keeps the unit it started with.
           </p>
         </section>
         <section>
-          <h2 className="mb-2 text-2xl">{isSupabaseConfigured ? 'Account' : 'Storage'}</h2>
+          <h2>{isSupabaseConfigured ? 'Account' : 'Storage'}</h2>
           {isSupabaseConfigured ? (
             <>
-              <p className="mb-3 break-words">Signed in as {user.email}</p>
+              <p className="mb-2 break-words">Signed in as {user.email}</p>
               <div className="flex flex-wrap gap-2">
                 <Link to="/new-password" className={buttonStyles('secondary')}>
                   Change password

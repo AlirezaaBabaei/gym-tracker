@@ -36,16 +36,16 @@ export function ExerciseProgress({ sessions, unit }: ExerciseProgressProps) {
       : `${value.toLocaleString('en', { maximumFractionDigits: 1 })} ${unit}`;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
       {usesWeight && (
-        <div className="grid gap-2">
+        <div className="grid">
           <ChoiceGroup
             legend="What to chart"
             options={WEIGHT_METRICS}
             value={weightMetric}
             onChange={setWeightMetric}
           />
-          <p className="text-sm text-ink-soft">{EXPLANATIONS[weightMetric]}</p>
+          <p className="mt-2 text-sm">{EXPLANATIONS[weightMetric]}</p>
         </div>
       )}
       {points.length >= 2 ? (
