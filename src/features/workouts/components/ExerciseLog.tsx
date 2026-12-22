@@ -58,13 +58,13 @@ export function ExerciseLog({ exercise, unit, lastSets, isFirst, update }: Exerc
         </Link>
       </h2>
 
-      <div className="flex h-12 items-center">
-        {exercise.equipment === 'barbell' && nextWeight !== null && (
-          <PlateDiagram weight={nextWeight} unit={unit} />
-        )}
-      </div>
+      {exercise.equipment === 'barbell' && (
+        <div className="flex h-12 items-center">
+          {nextWeight !== null && <PlateDiagram weight={nextWeight} unit={unit} />}
+        </div>
+      )}
 
-      <div aria-hidden="true" className={`${setGridStyles} pb-1 pl-2 text-sm text-ink-soft`}>
+      <div aria-hidden="true" className={`${setGridStyles} py-1 pl-2 text-sm text-ink-soft`}>
         <span>Set</span>
         <span>Last time</span>
         <span className="text-center">{unit}</span>

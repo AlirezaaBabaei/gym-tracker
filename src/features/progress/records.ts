@@ -58,7 +58,8 @@ export function recordsOf(sessions: ExerciseSession[]): ExerciseRecords {
   return {
     heaviest: bestSet(sessions, (set) => set.weightKg),
     strongest: bestSet(sessions, estimateOneRepMaxKg),
-    mostReps: bestSet(sessions, (set) => set.reps),
+    // Weight is far too small a part of the score to do more than settle a tie.
+    mostReps: bestSet(sessions, (set) => set.reps + set.weightKg / 1e6),
   };
 }
 

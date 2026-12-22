@@ -60,8 +60,8 @@ export function ExercisePage() {
         <p>You haven’t logged this one yet. Records and a chart appear here once you do.</p>
       )}
       {sessions.length > 0 && (
-        <div className="grid gap-10 lg:grid-cols-[3fr_2fr]">
-          <div className="grid min-w-0 content-start gap-8">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-8">
             <Records sessions={sessions} unit={unit} />
             <section>
               <h2 className="mb-3 text-2xl">Progress</h2>

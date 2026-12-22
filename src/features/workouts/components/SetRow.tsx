@@ -109,7 +109,7 @@ export function SetRow({
           aria-label={`Set ${number} done`}
           className={cn(
             'grid size-12 place-items-center rounded-sm',
-            !set.done && 'border border-field hover:bg-mark hover:text-on-mark',
+            !set.done && 'border border-field text-field hover:bg-mark hover:text-on-mark',
           )}
         >
           <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">

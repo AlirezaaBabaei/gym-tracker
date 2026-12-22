@@ -42,6 +42,11 @@ describe('recordsOf', () => {
     expect(records.mostReps?.set.id).toBe('w1-1');
   });
 
+  it('prefers the heavier set when reps are equal', () => {
+    const history = [workout(1, 'squat', [[60, 8]]), workout(3, 'squat', [[80, 8]])];
+    expect(recordsOf(sessionsOf(history, 'squat')).mostReps?.set.weightKg).toBe(80);
+  });
+
   it('has no weight records for a bodyweight move', () => {
     const records = recordsOf(sessionsOf([workout(1, 'pullups', [[0, 8]])], 'pullups'));
     expect(records.heaviest).toBeNull();

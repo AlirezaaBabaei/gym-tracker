@@ -36,7 +36,7 @@ export function ExerciseProgress({ sessions, unit }: ExerciseProgressProps) {
       : `${value.toLocaleString('en', { maximumFractionDigits: 1 })} ${unit}`;
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {usesWeight && (
         <div className="grid gap-2">
           <ChoiceGroup

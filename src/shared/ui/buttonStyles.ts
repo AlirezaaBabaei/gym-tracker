@@ -3,7 +3,7 @@ import { cn } from '@/shared/lib/cn';
 export type ButtonVariant = 'primary' | 'secondary' | 'quiet' | 'danger';
 
 const base =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-4 text-base font-semibold ' +
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-4 font-semibold ' +
   'disabled:cursor-not-allowed disabled:opacity-50';
 
 const variants: Record<ButtonVariant, string> = {

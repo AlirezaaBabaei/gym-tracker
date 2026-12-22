@@ -23,7 +23,7 @@ export function HistoryPage() {
           <section key={month}>
             <h2 className="mb-2 flex items-baseline justify-between text-2xl">
               {month}
-              <span className="font-sans text-sm font-normal text-ink-soft">
+              <span className="text-sm font-normal text-ink-soft">
                 {monthWorkouts.length} {monthWorkouts.length === 1 ? 'workout' : 'workouts'}
               </span>
             </h2>
