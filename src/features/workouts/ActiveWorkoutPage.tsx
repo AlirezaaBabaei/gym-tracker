@@ -8,9 +8,10 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { Exercise } from '@/features/exercises/exercise';
 import { recordsOf, sessionsOf } from '@/features/progress/records';
-import { formatDuration, formatTime } from '@/shared/lib/dates';
+import { formatDuration, formatTime, toDay } from '@/shared/lib/dates';
 import { useNow } from '@/shared/lib/useNow';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+import { DayField } from '@/shared/ui/DayField';
 import { ErrorMessage } from '@/shared/ui/Message';
 import { Page } from '@/shared/ui/Page';
 import { ExerciseLog } from './components/ExerciseLog';
@@ -92,6 +93,12 @@ function ActiveWorkout({ draft }: { draft: Draft }) {
             Started {formatTime(draft.startedAt)},{' '}
             {formatDuration(draft.startedAt, now.toISOString())} so far
           </Typography>
+          <Box sx={{ mt: 2 }}>
+            <DayField
+              value={draft.day ?? toDay(new Date(draft.startedAt))}
+              onChange={(day) => update((current) => ({ ...current, day }))}
+            />
+          </Box>
         </Box>
 
         {historyFailed && (

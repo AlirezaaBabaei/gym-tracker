@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useWeightUnit } from '@/features/settings/weightUnit';
 import { clearStorage, readStorage, writeStorage } from '@/shared/lib/storage';
-import { createDraft, type Draft } from './draft';
+import { createDraft, repeatWorkout, type Draft } from './draft';
 import { DraftContext, type DraftContextValue } from './draftContext';
 
 // Raise the version when the shape of a draft changes, so old ones are ignored.
@@ -26,6 +26,8 @@ export function DraftProvider({ userId, children }: DraftProviderProps) {
     () => ({
       draft,
       start: () => setDraft((current) => current ?? createDraft(unit)),
+      repeat: (workout, options) =>
+        setDraft((current) => current ?? repeatWorkout(workout, unit, options)),
       update: (change) => setDraft((current) => current && change(current)),
       discard: () => setDraft(null),
     }),

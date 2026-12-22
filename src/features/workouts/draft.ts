@@ -1,8 +1,8 @@
 import type { Equipment, Exercise } from '@/features/exercises/exercise';
 import { newId } from '@/shared/lib/newId';
-import { toKg, type WeightUnit } from '@/shared/lib/units';
+import { fromKg, toKg, type WeightUnit } from '@/shared/lib/units';
 import { parseReps, parseWeight } from './setInput';
-import type { Workout } from './workout';
+import { moveWorkoutToDay, type Workout } from './workout';
 
 /** Weight and reps stay as typed until the workout is finished. */
 export type DraftSet = { id: string; weight: string; reps: string; done: boolean };
@@ -20,6 +20,8 @@ export type Draft = {
   id: string;
   name: string;
   startedAt: string;
+  /** Set when the workout is logged for another day than it was started on. */
+  day?: string;
   /** Fixed at the start, so changing the setting mid-workout can't change typed numbers. */
   unit: WeightUnit;
   exercises: DraftExercise[];
@@ -47,6 +49,36 @@ export function createDraft(unit: WeightUnit, now = new Date()): Draft {
     startedAt: now.toISOString(),
     unit,
     exercises: [],
+  };
+}
+
+export type RepeatOptions = {
+  /** Type in that workout's weights and reps, or leave every set empty. */
+  fillIn: boolean;
+  equipmentOf: (exerciseId: string) => Equipment;
+};
+
+/** A new workout with the exercises and number of sets of an earlier one. No set is ticked. */
+export function repeatWorkout(
+  workout: Workout,
+  unit: WeightUnit,
+  { fillIn, equipmentOf }: RepeatOptions,
+  now = new Date(),
+): Draft {
+  return {
+    ...createDraft(unit, now),
+    name: workout.name,
+    exercises: workout.exercises.map(({ exerciseId, exerciseName, sets }) => ({
+      id: newId(),
+      exerciseId,
+      exerciseName,
+      equipment: equipmentOf(exerciseId),
+      sets: sets.map((set) =>
+        fillIn
+          ? { ...emptySet(), weight: String(fromKg(set.weightKg, unit)), reps: String(set.reps) }
+          : emptySet(),
+      ),
+    })),
   };
 }
 
@@ -131,7 +163,7 @@ export function countDraftSets(draft: Draft): { done: number; typedButNotDone: n
 
 /** Keeps ticked sets only, and drops exercises that have none. */
 export function toWorkout(draft: Draft, finishedAt = new Date()): Workout {
-  return {
+  const workout: Workout = {
     id: draft.id,
     name: draft.name.trim() || 'Workout',
     startedAt: draft.startedAt,
@@ -152,4 +184,5 @@ export function toWorkout(draft: Draft, finishedAt = new Date()): Workout {
       }))
       .filter((exercise) => exercise.sets.length > 0),
   };
+  return draft.day ? moveWorkoutToDay(workout, draft.day) : workout;
 }

@@ -1,3 +1,4 @@
+import { moveToDay } from '@/shared/lib/dates';
 import { formatWeight, type WeightUnit } from '@/shared/lib/units';
 
 export type WorkoutSet = {
@@ -22,6 +23,17 @@ export type Workout = {
   finishedAt: string;
   exercises: WorkoutExercise[];
 };
+
+/** Changes the day a workout started, and keeps its time of day and duration. */
+export function moveWorkoutToDay(workout: Workout, day: string): Workout {
+  const startedAt = moveToDay(workout.startedAt, day);
+  const duration = Date.parse(workout.finishedAt) - Date.parse(workout.startedAt);
+  return {
+    ...workout,
+    startedAt,
+    finishedAt: new Date(Date.parse(startedAt) + duration).toISOString(),
+  };
+}
 
 /** "60 × 8", or "8 reps" when no weight was used. */
 export function formatSet(set: Pick<WorkoutSet, 'weightKg' | 'reps'>, unit: WeightUnit): string {
