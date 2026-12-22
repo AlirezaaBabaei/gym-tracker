@@ -1,3 +1,4 @@
+import Typography from '@mui/material/Typography';
 import { useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { formatDay } from '@/shared/lib/dates';
 import { linearScale, niceTicks } from '../chartScale';
@@ -12,9 +13,17 @@ type ProgressChartProps = {
   formatValue: (value: number) => string;
 };
 
-/** One paper square. Every value on the axis is two squares apart. */
-const SQUARE = 26;
-const PADDING = { top: SQUARE, right: SQUARE / 2, bottom: SQUARE, left: SQUARE * 2 };
+const HEIGHT = 240;
+const PADDING = { top: 16, right: 14, bottom: 28, left: 52 };
+const LABEL_SIZE = 13;
+
+const ink = {
+  line: 'var(--mui-palette-primary-main)',
+  record: 'var(--mui-palette-secondary-main)',
+  label: 'var(--mui-palette-text-secondary)',
+  grid: 'var(--mui-palette-divider)',
+  surface: 'var(--mui-palette-background-default)',
+};
 
 export function ProgressChart({ points, label, formatValue }: ProgressChartProps) {
   const [ref, width] = useElementWidth<HTMLDivElement>(600);
@@ -24,13 +33,12 @@ export function ProgressChart({ points, label, formatValue }: ProgressChartProps
   const values = points.map((point) => point.value);
   const times = points.map((point) => Date.parse(point.date));
   const ticks = niceTicks(Math.min(...values), Math.max(...values));
-  const height = PADDING.top + (ticks.length - 1) * SQUARE * 2 + PADDING.bottom;
   const best = values.indexOf(Math.max(...values));
   const x = linearScale(
     [Math.min(...times), Math.max(...times)],
     [PADDING.left, width - PADDING.right],
   );
-  const y = linearScale([ticks[0] ?? 0, ticks.at(-1) ?? 1], [height - PADDING.bottom, PADDING.top]);
+  const y = linearScale([ticks[0] ?? 0, ticks.at(-1) ?? 1], [HEIGHT - PADDING.bottom, PADDING.top]);
   const marks = points.map((point) => ({
     ...point,
     x: x(Date.parse(point.date)),
@@ -56,17 +64,19 @@ export function ProgressChart({ points, label, formatValue }: ProgressChartProps
 
   return (
     <div ref={ref}>
-      <p aria-live="polite">
-        <span className="font-pen text-number text-pen">{formatValue(active.value)}</span>{' '}
-        <span className="text-sm">{formatDay(active.date)}</span>
-      </p>
+      <Typography aria-live="polite" color="textSecondary">
+        <Typography variant="h4" component="span" color="textPrimary">
+          {formatValue(active.value)}
+        </Typography>{' '}
+        {formatDay(active.date)}
+      </Typography>
       <svg
         role="img"
         aria-label={`${label}, ${points.length} workouts, from ${formatValue(first.value)} to ${formatValue(last.value)}. Use the arrow keys to step through them.`}
         tabIndex={0}
         width={width}
-        height={height}
-        className="block touch-pan-y"
+        height={HEIGHT}
+        style={{ display: 'block', touchAction: 'pan-y' }}
         onPointerMove={selectNearest}
         onPointerDown={selectNearest}
         onPointerLeave={() => setSelected(null)}
@@ -79,27 +89,29 @@ export function ProgressChart({ points, label, formatValue }: ProgressChartProps
               x2={width - PADDING.right}
               y1={y(tick)}
               y2={y(tick)}
-              className="stroke-pencil/30"
+              stroke={ink.grid}
             />
             <text
               x={PADDING.left - 8}
               y={y(tick)}
               textAnchor="end"
               dominantBaseline="middle"
-              className="fill-print text-sm tabular-nums"
+              fill={ink.label}
+              fontSize={LABEL_SIZE}
             >
               {tick.toLocaleString('en')}
             </text>
           </g>
         ))}
-        <text x={PADDING.left} y={height - 6} className="fill-print text-sm">
+        <text x={PADDING.left} y={HEIGHT - 6} fill={ink.label} fontSize={LABEL_SIZE}>
           {formatDay(first.date)}
         </text>
         <text
           x={width - PADDING.right}
-          y={height - 6}
+          y={HEIGHT - 6}
           textAnchor="end"
-          className="fill-print text-sm"
+          fill={ink.label}
+          fontSize={LABEL_SIZE}
         >
           {formatDay(last.date)}
         </text>
@@ -107,36 +119,35 @@ export function ProgressChart({ points, label, formatValue }: ProgressChartProps
           x1={active.x}
           x2={active.x}
           y1={PADDING.top}
-          y2={height - PADDING.bottom}
-          className="stroke-pencil"
+          y2={HEIGHT - PADDING.bottom}
+          stroke={ink.label}
         />
         <polyline
           points={marks.map((mark) => `${mark.x},${mark.y}`).join(' ')}
           fill="none"
-          strokeWidth={2}
+          stroke={ink.line}
+          strokeWidth={2.5}
           strokeLinejoin="round"
           strokeLinecap="round"
-          className="stroke-pen"
         />
-        {marks.map((mark, index) => (
-          <path
-            key={mark.date}
-            d={`M${mark.x - 4} ${mark.y - 4}l8 8m0-8l-8 8`}
-            strokeWidth={index === activeIndex ? 3.5 : 2}
-            strokeLinecap="round"
-            className="stroke-pen"
-          />
-        ))}
         {marks[best] && (
-          <ellipse
+          <circle
             cx={marks[best].x}
             cy={marks[best].y}
-            rx={12}
-            ry={10}
-            fill="none"
+            r={7}
+            fill={ink.record}
+            stroke={ink.surface}
             strokeWidth={2}
-            transform={`rotate(-14 ${marks[best].x} ${marks[best].y})`}
-            className="stroke-red-pen"
+          />
+        )}
+        {activeIndex !== best && (
+          <circle
+            cx={active.x}
+            cy={active.y}
+            r={6}
+            fill={ink.line}
+            stroke={ink.surface}
+            strokeWidth={2}
           />
         )}
       </svg>

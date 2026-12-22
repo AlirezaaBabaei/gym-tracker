@@ -1,6 +1,9 @@
+import Box from '@mui/material/Box';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { fromKg, type WeightUnit } from '@/shared/lib/units';
-import { ChoiceGroup } from '@/shared/ui/ChoiceGroup';
 import { measureSession, type ExerciseSession, type Metric } from '../records';
 import { ProgressChart } from './ProgressChart';
 
@@ -36,16 +39,27 @@ export function ExerciseProgress({ sessions, unit }: ExerciseProgressProps) {
       : `${value.toLocaleString('en', { maximumFractionDigits: 1 })} ${unit}`;
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2 }}>
       {usesWeight && (
-        <div className="grid">
-          <ChoiceGroup
-            legend="What to chart"
-            options={WEIGHT_METRICS}
+        <div>
+          <ToggleButtonGroup
+            exclusive
+            color="primary"
+            aria-label="What to chart"
             value={weightMetric}
-            onChange={setWeightMetric}
-          />
-          <p className="mt-2 text-sm">{EXPLANATIONS[weightMetric]}</p>
+            onChange={(_, next: WeightMetric | null) => {
+              if (next) setWeightMetric(next);
+            }}
+          >
+            {WEIGHT_METRICS.map((option) => (
+              <ToggleButton key={option.value} value={option.value}>
+                {option.label}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
+          <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
+            {EXPLANATIONS[weightMetric]}
+          </Typography>
         </div>
       )}
       {points.length >= 2 ? (
@@ -57,8 +71,8 @@ export function ExerciseProgress({ sessions, unit }: ExerciseProgressProps) {
           formatValue={formatValue}
         />
       ) : (
-        <p>The chart starts once two workouts have numbers for it.</p>
+        <Typography>The chart starts once two workouts have numbers for it.</Typography>
       )}
-    </div>
+    </Box>
   );
 }

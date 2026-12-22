@@ -1,5 +1,10 @@
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
+import Typography from '@mui/material/Typography';
 import { useState, type ReactNode } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link as RouterLink, useNavigate, useParams } from 'react-router';
+import { EquipmentPicture } from '@/features/exercises/components/EquipmentPicture';
 import { equipmentLabel, muscleLabel, type Exercise } from '@/features/exercises/exercise';
 import { useDeleteExercise, useExercises } from '@/features/exercises/useExercises';
 import { useWeightUnit } from '@/features/settings/weightUnit';
@@ -7,7 +12,6 @@ import { useWorkouts } from '@/features/workouts/useWorkouts';
 import { formatSet } from '@/features/workouts/workout';
 import { formatDay } from '@/shared/lib/dates';
 import { formatWeight, type WeightUnit } from '@/shared/lib/units';
-import { Button } from '@/shared/ui/Button';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { ErrorMessage, Loading } from '@/shared/ui/Message';
 import { Page } from '@/shared/ui/Page';
@@ -41,7 +45,7 @@ export function ExercisePage() {
   if (!name) {
     return (
       <Page title="Exercise not found" back={back}>
-        <p>It may have been deleted.</p>
+        <Typography>It may have been deleted.</Typography>
       </Page>
     );
   }
@@ -49,27 +53,46 @@ export function ExercisePage() {
   return (
     <Page title={name} back={back}>
       {exercise && (
-        <p className="mb-4">
-          {muscleLabel(exercise.muscle)}, {equipmentLabel(exercise.equipment).toLowerCase()}
-        </p>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5, mb: 4 }}>
+          <EquipmentPicture equipment={exercise.equipment} size={132} />
+          <div>
+            <Typography variant="h3" component="p">
+              {equipmentLabel(exercise.equipment)}
+            </Typography>
+            <Typography color="textSecondary">{muscleLabel(exercise.muscle)}</Typography>
+          </div>
+        </Box>
       )}
       {workouts.isError && (
         <ErrorMessage>Your history couldn’t be loaded. Check your connection.</ErrorMessage>
       )}
       {workouts.isSuccess && sessions.length === 0 && (
-        <p>You haven’t logged this one yet. Records and a chart appear here once you do.</p>
+        <Typography>
+          You haven’t logged this one yet. Records and a chart appear here once you do.
+        </Typography>
       )}
       {sessions.length > 0 && (
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-4">
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: 'minmax(0, 1fr)',
+              lg: 'minmax(0, 3fr) minmax(0, 2fr)',
+            },
+            gap: 5,
+          }}
+        >
+          <Box sx={{ display: 'grid', alignContent: 'start', gap: 5, minWidth: 0 }}>
             <Records sessions={sessions} unit={unit} />
-            <section>
-              <h2>Progress</h2>
+            <Box component="section" sx={{ minWidth: 0 }}>
+              <Typography variant="h2" sx={{ mb: 2 }}>
+                Progress
+              </Typography>
               <ExerciseProgress sessions={sessions} unit={unit} />
-            </section>
-          </div>
+            </Box>
+          </Box>
           <SessionList sessions={sessions} unit={unit} />
-        </div>
+        </Box>
       )}
       {exercise?.custom && <DeleteExercise exercise={exercise} />}
     </Page>
@@ -83,8 +106,10 @@ function Records({ sessions, unit }: SessionsProps) {
   const oneRepMaxKg = strongest && estimateOneRepMaxKg(strongest.set);
   return (
     <section>
-      <h2>Records</h2>
-      <dl>
+      <Typography variant="h2" sx={{ mb: 1 }}>
+        Records
+      </Typography>
+      <Box component="dl" sx={{ m: 0 }}>
         {heaviest && (
           <RecordRow
             label="Heaviest"
@@ -113,7 +138,7 @@ function Records({ sessions, unit }: SessionsProps) {
             }
           />
         )}
-      </dl>
+      </Box>
     </section>
   );
 }
@@ -122,40 +147,59 @@ type RecordRowProps = { label: string; record: SetRecord; value: string; detail:
 
 function RecordRow({ label, record, value, detail }: RecordRowProps) {
   return (
-    <div className="grid grid-cols-[calc(var(--spacing)*13)_minmax(0,1fr)] gap-x-1">
-      <dt className="self-end text-sm font-semibold">{label}</dt>
-      <dd className="font-pen text-number text-pen">{value}</dd>
-      <dd className="col-start-2 text-sm">
-        {detail}
-        {detail && ', '}
-        {formatDay(record.date)}
-      </dd>
-    </div>
+    <Box
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: '92px minmax(0, 1fr)',
+        alignItems: 'baseline',
+        py: 1.5,
+        borderBottom: 1,
+        borderColor: 'divider',
+      }}
+    >
+      <Typography component="dt" color="textSecondary">
+        {label}
+      </Typography>
+      <Box component="dd" sx={{ m: 0 }}>
+        <Typography variant="h4" component="span">
+          {value}
+        </Typography>{' '}
+        <Typography component="span" color="textSecondary">
+          {detail}
+          {detail && ', '}
+          {formatDay(record.date)}
+        </Typography>
+      </Box>
+    </Box>
   );
 }
 
 function SessionList({ sessions, unit }: SessionsProps) {
   return (
     <section>
-      <h2>Every session</h2>
-      <ul>
+      <Typography variant="h2" sx={{ mb: 1 }}>
+        Every session
+      </Typography>
+      <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
         {sessions.toReversed().map((session) => (
-          <li
+          <Box
+            component="li"
             key={session.workoutId}
-            className="grid grid-cols-[calc(var(--spacing)*15)_1fr] gap-x-2 pb-2"
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: '108px minmax(0, 1fr)',
+              py: 1.25,
+              borderBottom: 1,
+              borderColor: 'divider',
+            }}
           >
-            <Link
-              to={`/history/${session.workoutId}`}
-              className="underline underline-offset-4 hover:decoration-2"
-            >
+            <Link component={RouterLink} to={`/history/${session.workoutId}`}>
               {formatDay(session.date)}
             </Link>
-            <span className="font-pen text-note text-pen">
-              {session.sets.map((set) => formatSet(set, unit)).join(', ')}
-            </span>
-          </li>
+            <span>{session.sets.map((set) => formatSet(set, unit)).join(', ')}</span>
+          </Box>
         ))}
-      </ul>
+      </Box>
     </section>
   );
 }
@@ -165,27 +209,26 @@ function DeleteExercise({ exercise }: { exercise: Exercise }) {
   const deleteExercise = useDeleteExercise();
   const navigate = useNavigate();
   return (
-    <div className="mt-8">
-      <Button variant="danger" onClick={() => setAsking(true)}>
+    <Box sx={{ mt: 5 }}>
+      <Button variant="outlined" color="error" onClick={() => setAsking(true)}>
         Delete exercise
       </Button>
-      {asking && (
-        <ConfirmDialog
-          title={`Delete ${exercise.name}?`}
-          confirmLabel="Delete exercise"
-          cancelLabel="Keep it"
-          busy={deleteExercise.isPending}
-          onConfirm={() =>
-            deleteExercise.mutate(exercise.id, { onSuccess: () => void navigate('/exercises') })
-          }
-          onCancel={() => setAsking(false)}
-        >
-          <p>It leaves your exercise list. Workouts you logged with it stay in your history.</p>
-          {deleteExercise.isError && (
-            <ErrorMessage>It wasn’t deleted. Check your connection and try again.</ErrorMessage>
-          )}
-        </ConfirmDialog>
-      )}
-    </div>
+      <ConfirmDialog
+        open={asking}
+        title={`Delete ${exercise.name}?`}
+        confirmLabel="Delete exercise"
+        cancelLabel="Keep it"
+        busy={deleteExercise.isPending}
+        onConfirm={() =>
+          deleteExercise.mutate(exercise.id, { onSuccess: () => void navigate('/exercises') })
+        }
+        onCancel={() => setAsking(false)}
+      >
+        <span>It leaves your exercise list. Workouts you logged with it stay in your history.</span>
+        {deleteExercise.isError && (
+          <ErrorMessage>It wasn’t deleted. Check your connection and try again.</ErrorMessage>
+        )}
+      </ConfirmDialog>
+    </Box>
   );
 }

@@ -1,7 +1,9 @@
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Button } from '@/shared/ui/Button';
-import { TextField } from '@/shared/ui/Field';
 import { ErrorMessage } from '@/shared/ui/Message';
 import { sendPasswordReset, signIn, signUp } from './authActions';
 import { authErrorMessage } from './authErrors';
@@ -56,12 +58,13 @@ export function SignInPage() {
   return (
     <AuthLayout title={TITLES[mode]}>
       {submit.data ? (
-        <p role="status" className="font-semibold">
+        <Alert severity="success" role="status">
           {submit.data}
-        </p>
+        </Alert>
       ) : (
-        <form
-          className="grid gap-4"
+        <Box
+          component="form"
+          sx={{ display: 'grid', gap: 2 }}
           onSubmit={(event) => {
             event.preventDefault();
             submit.mutate();
@@ -83,34 +86,28 @@ export function SignInPage() {
               name="password"
               required
               autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'}
-              minLength={mode === 'sign-up' ? 8 : undefined}
-              hint={mode === 'sign-up' ? 'At least 8 characters.' : undefined}
+              slotProps={{ htmlInput: { minLength: mode === 'sign-up' ? 8 : undefined } }}
+              helperText={mode === 'sign-up' ? 'At least 8 characters.' : undefined}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
           )}
           {submit.isError && <ErrorMessage>{authErrorMessage(submit.error)}</ErrorMessage>}
-          <Button type="submit" variant="primary" disabled={submit.isPending}>
+          <Button type="submit" variant="contained" size="large" disabled={submit.isPending}>
             {SUBMIT_LABELS[mode]}
           </Button>
-        </form>
+        </Box>
       )}
-      <div className="-mx-1 flex flex-wrap justify-between">
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', mx: -2 }}>
         {mode === 'sign-in' ? (
           <>
-            <Button variant="quiet" onClick={() => switchTo('sign-up')}>
-              Create account
-            </Button>
-            <Button variant="quiet" onClick={() => switchTo('reset')}>
-              Forgot password?
-            </Button>
+            <Button onClick={() => switchTo('sign-up')}>Create account</Button>
+            <Button onClick={() => switchTo('reset')}>Forgot password?</Button>
           </>
         ) : (
-          <Button variant="quiet" onClick={() => switchTo('sign-in')}>
-            Back to sign in
-          </Button>
+          <Button onClick={() => switchTo('sign-in')}>Back to sign in</Button>
         )}
-      </div>
+      </Box>
     </AuthLayout>
   );
 }

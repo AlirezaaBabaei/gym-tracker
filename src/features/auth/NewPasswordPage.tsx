@@ -1,8 +1,9 @@
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import TextField from '@mui/material/TextField';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Button } from '@/shared/ui/Button';
-import { TextField } from '@/shared/ui/Field';
 import { ErrorMessage } from '@/shared/ui/Message';
 import { changePassword } from './authActions';
 import { authErrorMessage } from './authErrors';
@@ -19,8 +20,9 @@ export function NewPasswordPage() {
 
   return (
     <AuthLayout title="Choose a new password">
-      <form
-        className="grid gap-4"
+      <Box
+        component="form"
+        sx={{ display: 'grid', gap: 2 }}
         onSubmit={(event) => {
           event.preventDefault();
           save.mutate(password);
@@ -31,16 +33,16 @@ export function NewPasswordPage() {
           type="password"
           autoComplete="new-password"
           required
-          minLength={8}
-          hint="At least 8 characters."
+          slotProps={{ htmlInput: { minLength: 8 } }}
+          helperText="At least 8 characters."
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
         {save.isError && <ErrorMessage>{authErrorMessage(save.error)}</ErrorMessage>}
-        <Button type="submit" variant="primary" disabled={save.isPending}>
+        <Button type="submit" variant="contained" size="large" disabled={save.isPending}>
           Save password
         </Button>
-      </form>
+      </Box>
     </AuthLayout>
   );
 }

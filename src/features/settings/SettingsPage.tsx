@@ -1,51 +1,66 @@
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import Typography from '@mui/material/Typography';
 import { Link } from 'react-router';
 import { signOut } from '@/features/auth/authActions';
 import { useUser } from '@/features/auth/authContext';
 import { isSupabaseConfigured } from '@/shared/db/client';
-import { Button } from '@/shared/ui/Button';
-import { buttonStyles } from '@/shared/ui/buttonStyles';
-import { ChoiceGroup } from '@/shared/ui/ChoiceGroup';
+import type { WeightUnit } from '@/shared/lib/units';
 import { Page } from '@/shared/ui/Page';
 import { setWeightUnit, useWeightUnit } from './weightUnit';
-
-const UNITS = [
-  { value: 'kg', label: 'Kilograms' },
-  { value: 'lb', label: 'Pounds' },
-] as const;
 
 export function SettingsPage() {
   const user = useUser();
   const unit = useWeightUnit();
   return (
     <Page title="Settings">
-      <div className="grid max-w-100 gap-4">
+      <Box sx={{ display: 'grid', gap: 5, maxWidth: 560 }}>
         <section>
-          <h2>Weights</h2>
-          <ChoiceGroup legend="Weight unit" options={UNITS} value={unit} onChange={setWeightUnit} />
-          <p className="mt-2">
+          <Typography variant="h2" sx={{ mb: 1.5 }}>
+            Weights
+          </Typography>
+          <ToggleButtonGroup
+            exclusive
+            color="primary"
+            aria-label="Weight unit"
+            value={unit}
+            onChange={(_, next: WeightUnit | null) => {
+              if (next) setWeightUnit(next);
+            }}
+          >
+            <ToggleButton value="kg">Kilograms</ToggleButton>
+            <ToggleButton value="lb">Pounds</ToggleButton>
+          </ToggleButtonGroup>
+          <Typography color="textSecondary" sx={{ mt: 1.5 }}>
             Past workouts are converted. A workout in progress keeps the unit it started with.
-          </p>
+          </Typography>
         </section>
         <section>
-          <h2>{isSupabaseConfigured ? 'Account' : 'Storage'}</h2>
+          <Typography variant="h2" sx={{ mb: 1.5 }}>
+            {isSupabaseConfigured ? 'Account' : 'Storage'}
+          </Typography>
           {isSupabaseConfigured ? (
             <>
-              <p className="mb-2 break-words">Signed in as {user.email}</p>
-              <div className="flex flex-wrap gap-2">
-                <Link to="/new-password" className={buttonStyles('secondary')}>
+              <Typography sx={{ mb: 2, overflowWrap: 'anywhere' }}>
+                Signed in as {user.email}
+              </Typography>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                <Button component={Link} to="/new-password" variant="outlined">
                   Change password
-                </Link>
+                </Button>
                 <Button onClick={() => void signOut()}>Sign out</Button>
-              </div>
+              </Box>
             </>
           ) : (
-            <p>
+            <Typography>
               Workouts are saved in this browser only. Connect a Supabase project to sign in and see
               them on every device. The README explains how.
-            </p>
+            </Typography>
           )}
         </section>
-      </div>
+      </Box>
     </Page>
   );
 }
