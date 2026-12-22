@@ -9,12 +9,6 @@ if (typeof window !== 'undefined') {
     localStorage.clear();
   });
 
-  // jsdom lacks these. Opening and closing is all the app relies on for dialogs.
-  HTMLDialogElement.prototype.showModal = function showModal() {
-    this.open = true;
-  };
-  HTMLDialogElement.prototype.close = function close() {
-    this.open = false;
-  };
+  // jsdom has no scrolling.
   window.scrollTo = () => undefined;
 }

@@ -1,3 +1,7 @@
+import ArrowBack from '@mui/icons-material/ArrowBack';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
@@ -7,20 +11,19 @@ type PageProps = {
   children: ReactNode;
 };
 
-/** Content starts right of the margin line. Use `outdentStyles` to write in the margin. */
 export function Page({ title, back, children }: PageProps) {
   return (
-    <div className="pr-2 pb-12 pl-10 md:pr-8">
+    <Box sx={{ px: { xs: 2, md: 5 }, pt: { xs: 2, md: 4 }, pb: 6 }}>
       <title>{`${title} · Gym Tracker`}</title>
-      <div className="flex h-8 items-end">
-        {back && (
-          <Link to={back.to} className="underline underline-offset-4 hover:decoration-2">
-            {back.label}
-          </Link>
-        )}
-      </div>
-      <h1 className="mb-4 max-w-160 break-words">{title}</h1>
+      {back && (
+        <Button component={Link} to={back.to} startIcon={<ArrowBack />} sx={{ ml: -2, mb: 1 }}>
+          {back.label}
+        </Button>
+      )}
+      <Typography variant="h1" sx={{ mb: 3, overflowWrap: 'anywhere' }}>
+        {title}
+      </Typography>
       {children}
-    </div>
+    </Box>
   );
 }

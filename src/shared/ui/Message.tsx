@@ -1,18 +1,20 @@
+import Alert from '@mui/material/Alert';
+import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 
 /** Something went wrong, and what to do about it. */
 export function ErrorMessage({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="max-w-120 font-semibold text-red-pen">
+    <Alert severity="error" sx={{ maxWidth: 640 }}>
       {children}
-    </p>
+    </Alert>
   );
 }
 
 export function Loading({ label = 'Loading' }: { label?: string }) {
   return (
-    <p role="status" className="py-4">
+    <Typography role="status" color="textSecondary" sx={{ py: 3 }}>
       {label}…
-    </p>
+    </Typography>
   );
 }

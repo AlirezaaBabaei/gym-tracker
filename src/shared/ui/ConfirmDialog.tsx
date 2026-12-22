@@ -1,13 +1,16 @@
-import type { ReactNode } from 'react';
-import { Button } from './Button';
-import { Dialog } from './Dialog';
-import type { ButtonVariant } from './buttonStyles';
+import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import { useId, type ReactNode } from 'react';
 
 type ConfirmDialogProps = {
+  open: boolean;
   title: string;
   children: ReactNode;
   confirmLabel: string;
-  confirmVariant?: ButtonVariant;
+  confirmColor?: 'primary' | 'error';
   cancelLabel: string;
   busy?: boolean;
   onConfirm: () => void;
@@ -15,26 +18,27 @@ type ConfirmDialogProps = {
 };
 
 export function ConfirmDialog({
+  open,
   title,
   children,
   confirmLabel,
-  confirmVariant = 'danger',
+  confirmColor = 'error',
   cancelLabel,
   busy = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const titleId = useId();
   return (
-    <Dialog title={title} onClose={onCancel}>
-      <div className="grid gap-4 px-3 pb-4">
-        <div>{children}</div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant={confirmVariant} disabled={busy} onClick={onConfirm}>
-            {confirmLabel}
-          </Button>
-          <Button onClick={onCancel}>{cancelLabel}</Button>
-        </div>
-      </div>
+    <Dialog open={open} onClose={onCancel} aria-labelledby={titleId} maxWidth="xs" fullWidth>
+      <DialogTitle id={titleId}>{title}</DialogTitle>
+      <DialogContent sx={{ display: 'grid', gap: 2, '&&': { pt: 1 } }}>{children}</DialogContent>
+      <DialogActions sx={{ px: 3, pb: 2.5 }}>
+        <Button onClick={onCancel}>{cancelLabel}</Button>
+        <Button variant="contained" color={confirmColor} disabled={busy} onClick={onConfirm}>
+          {confirmLabel}
+        </Button>
+      </DialogActions>
     </Dialog>
   );
 }
