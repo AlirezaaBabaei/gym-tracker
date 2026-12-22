@@ -1,10 +1,15 @@
+import ArrowBack from '@mui/icons-material/ArrowBack';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import InputBase from '@mui/material/InputBase';
+import Typography from '@mui/material/Typography';
+import { visuallyHidden } from '@mui/utils';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { Exercise } from '@/features/exercises/exercise';
 import { recordsOf, sessionsOf } from '@/features/progress/records';
-import { formatDay, formatDuration, formatTime } from '@/shared/lib/dates';
+import { formatDuration, formatTime } from '@/shared/lib/dates';
 import { useNow } from '@/shared/lib/useNow';
-import { Button } from '@/shared/ui/Button';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { ErrorMessage } from '@/shared/ui/Message';
 import { Page } from '@/shared/ui/Page';
@@ -20,8 +25,8 @@ export function ActiveWorkoutPage() {
   if (draft) return <ActiveWorkout draft={draft} />;
   return (
     <Page title="Workout">
-      <p className="mb-4">No workout in progress.</p>
-      <Button variant="primary" onClick={start}>
+      <Typography sx={{ mb: 2 }}>No workout in progress.</Typography>
+      <Button variant="contained" onClick={start}>
         Start workout
       </Button>
     </Page>
@@ -57,48 +62,61 @@ function ActiveWorkout({ draft }: { draft: Draft }) {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <Box sx={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}>
       <title>{`${draft.name || 'Workout'} · Gym Tracker`}</title>
-      <div className="flex-1 pb-8 xl:relative">
-        {/* On a wide screen the workout is a two-page spread, each with its margin line. */}
-        {draft.exercises.length > 1 && (
-          <div
-            aria-hidden="true"
-            className="absolute inset-y-0 left-1/2 ml-8 hidden w-[1.5px] bg-margin-line xl:block"
-          />
-        )}
-        <header className="relative pr-2 pl-10">
-          <div className="flex h-8 items-end justify-between gap-2">
-            <Link to="/" className="underline underline-offset-4 hover:decoration-2 md:invisible">
-              Close
-            </Link>
-            <p className="font-pen text-note text-pen">
-              {formatDay(draft.startedAt)}, {formatTime(draft.startedAt)}
-            </p>
-          </div>
-          <h1 className="sr-only">Workout in progress</h1>
-          <input
-            aria-label="Workout name"
-            className="-ml-1 h-8 w-full border border-transparent bg-transparent px-1 font-pen text-title text-pen hover:border-pencil"
-            maxLength={80}
+      <Box sx={{ flex: 1, px: { xs: 2, md: 5 }, pt: { xs: 1, md: 4 }, pb: 4 }}>
+        <Box component="header" sx={{ mb: 3 }}>
+          <Button
+            component={Link}
+            to="/"
+            startIcon={<ArrowBack />}
+            sx={{ ml: -2, display: { md: 'none' } }}
+          >
+            Train
+          </Button>
+          <Typography variant="h1" sx={visuallyHidden}>
+            Workout in progress
+          </Typography>
+          <InputBase
+            fullWidth
             value={draft.name}
             onChange={(event) => update((current) => ({ ...current, name: event.target.value }))}
+            slotProps={{ input: { 'aria-label': 'Workout name', maxLength: 80 } }}
+            sx={(theme) => ({
+              ...theme.typography.h1,
+              '& input': { p: 0, height: 'auto' },
+              '&:hover, &.Mui-focused': { boxShadow: '0 2px 0 currentColor' },
+            })}
           />
-          <p className="mb-4">{formatDuration(draft.startedAt, now.toISOString())} so far</p>
-          {historyFailed && (
+          <Typography color="textSecondary" sx={{ mt: 0.5 }}>
+            Started {formatTime(draft.startedAt)},{' '}
+            {formatDuration(draft.startedAt, now.toISOString())} so far
+          </Typography>
+        </Box>
+
+        {historyFailed && (
+          <Box sx={{ mb: 3 }}>
             <ErrorMessage>
               Last time’s numbers couldn’t be loaded. You can still log this workout.
             </ErrorMessage>
-          )}
-          {draft.exercises.length === 0 && (
-            <p className="max-w-100">
-              Add your first exercise. If you’ve done it before, last time’s numbers show next to
-              each set.
-            </p>
-          )}
-        </header>
+          </Box>
+        )}
+        {draft.exercises.length === 0 && (
+          <Typography sx={{ maxWidth: 480 }}>
+            Add your first exercise. If you’ve done it before, last time’s numbers show next to each
+            set.
+          </Typography>
+        )}
 
-        <div className="grid items-start gap-y-4 xl:grid-cols-2">
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'repeat(2, minmax(0, 1fr))' },
+            alignItems: 'start',
+            columnGap: 7,
+            rowGap: 5,
+          }}
+        >
           {draft.exercises.map((exercise, index) => (
             <ExerciseLog
               key={exercise.id}
@@ -108,78 +126,90 @@ function ActiveWorkout({ draft }: { draft: Draft }) {
               previousBestKg={
                 recordsOf(sessionsOf(workouts, exercise.exerciseId)).heaviest?.set.weightKg ?? null
               }
-              position={index + 1}
+              isFirst={index === 0}
               update={update}
             />
           ))}
-        </div>
+        </Box>
 
-        <div className="mt-4 pr-2 pl-10">
+        <Box sx={{ mt: 4, display: 'grid', gap: 2, justifyItems: 'start' }}>
           {saveWorkout.isError && (
             <ErrorMessage>
               The workout wasn’t saved. It’s still on this device, so try again when you’re back
               online.
             </ErrorMessage>
           )}
-          <Button variant="quiet" className="-ml-1" onClick={() => setDialog('discard')}>
+          <Button color="error" onClick={() => setDialog('discard')} sx={{ ml: -2 }}>
             Discard workout
           </Button>
-        </div>
-      </div>
+        </Box>
+      </Box>
 
-      <div className="sticky bottom-0 bg-cover pb-safe text-on-cover md:border-l md:border-on-cover/30">
-        <div className="flex h-10 items-stretch justify-between font-semibold">
-          <button
-            type="button"
-            className="px-3 underline-offset-4 outline-offset-[-4px] outline-current! hover:underline"
-            onClick={() => setDialog('picker')}
+      <Box
+        sx={{
+          position: 'sticky',
+          bottom: 0,
+          zIndex: 1,
+          display: 'flex',
+          gap: 1.5,
+          px: { xs: 2, md: 5 },
+          pt: 1.5,
+          pb: 'calc(12px + env(safe-area-inset-bottom))',
+          bgcolor: 'background.default',
+          borderTop: 1,
+          borderColor: 'divider',
+          '& > button': { flex: { xs: 1, sm: 'none' }, minHeight: 52 },
+        }}
+      >
+        <Button
+          variant={draft.exercises.length === 0 ? 'contained' : 'outlined'}
+          onClick={() => setDialog('picker')}
+        >
+          Add exercise
+        </Button>
+        {setCounts.done > 0 && (
+          <Button
+            variant="contained"
+            disabled={saveWorkout.isPending}
+            onClick={() => (setCounts.typedButNotDone > 0 ? setDialog('unticked') : save())}
           >
-            Add exercise
-          </button>
-          {setCounts.done > 0 && (
-            <button
-              type="button"
-              className="px-3 underline-offset-4 outline-offset-[-4px] outline-current! hover:underline"
-              disabled={saveWorkout.isPending}
-              onClick={() => (setCounts.typedButNotDone > 0 ? setDialog('unticked') : save())}
-            >
-              {saveWorkout.isPending ? 'Saving…' : 'Finish workout'}
-            </button>
-          )}
-        </div>
-      </div>
+            {saveWorkout.isPending ? 'Saving…' : 'Finish workout'}
+          </Button>
+        )}
+      </Box>
 
-      {dialog === 'picker' && (
-        <ExercisePicker workouts={workouts} onPick={pick} onClose={() => setDialog(null)} />
-      )}
-      {dialog === 'unticked' && (
-        <ConfirmDialog
-          title="Finish without the unticked sets?"
-          confirmLabel="Finish workout"
-          confirmVariant="primary"
-          cancelLabel="Go back"
-          onConfirm={save}
-          onCancel={() => setDialog(null)}
-        >
-          {setCounts.typedButNotDone === 1
-            ? 'One set has numbers but isn’t ticked as done. It won’t be saved.'
-            : `${setCounts.typedButNotDone} sets have numbers but aren’t ticked as done. They won’t be saved.`}
-        </ConfirmDialog>
-      )}
-      {dialog === 'discard' && (
-        <ConfirmDialog
-          title="Discard this workout?"
-          confirmLabel="Discard workout"
-          cancelLabel="Keep logging"
-          onConfirm={() => {
-            void navigate('/', { flushSync: true });
-            discard();
-          }}
-          onCancel={() => setDialog(null)}
-        >
-          Everything you logged since {formatTime(draft.startedAt)} will be gone.
-        </ConfirmDialog>
-      )}
-    </div>
+      <ExercisePicker
+        open={dialog === 'picker'}
+        workouts={workouts}
+        onPick={pick}
+        onClose={() => setDialog(null)}
+      />
+      <ConfirmDialog
+        open={dialog === 'unticked'}
+        title="Finish without the unticked sets?"
+        confirmLabel="Finish workout"
+        confirmColor="primary"
+        cancelLabel="Go back"
+        onConfirm={save}
+        onCancel={() => setDialog(null)}
+      >
+        {setCounts.typedButNotDone === 1
+          ? 'One set has numbers but isn’t ticked as done. It won’t be saved.'
+          : `${setCounts.typedButNotDone} sets have numbers but aren’t ticked as done. They won’t be saved.`}
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={dialog === 'discard'}
+        title="Discard this workout?"
+        confirmLabel="Discard workout"
+        cancelLabel="Keep logging"
+        onConfirm={() => {
+          void navigate('/', { flushSync: true });
+          discard();
+        }}
+        onCancel={() => setDialog(null)}
+      >
+        Everything you logged since {formatTime(draft.startedAt)} will be gone.
+      </ConfirmDialog>
+    </Box>
   );
 }

@@ -1,36 +1,66 @@
+import Close from '@mui/icons-material/Close';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
+import IconButton from '@mui/material/IconButton';
+import ListItemButton from '@mui/material/ListItemButton';
+import { useTheme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { ExerciseBrowser } from '@/features/exercises/components/ExerciseBrowser';
 import { exerciseRowStyles } from '@/features/exercises/components/exerciseRowStyles';
 import type { Exercise } from '@/features/exercises/exercise';
-import { Dialog } from '@/shared/ui/Dialog';
 import type { Workout } from '../workout';
 
 const RECENT_COUNT = 8;
 
 type ExercisePickerProps = {
+  open: boolean;
   workouts: Workout[];
   onPick: (exercise: Exercise) => void;
   onClose: () => void;
 };
 
-export function ExercisePicker({ workouts, onPick, onClose }: ExercisePickerProps) {
+export function ExercisePicker({ open, workouts, onPick, onClose }: ExercisePickerProps) {
+  const isPhone = useMediaQuery(useTheme().breakpoints.down('sm'));
   const usedIds = workouts.flatMap((workout) =>
     workout.exercises.map((exercise) => exercise.exerciseId),
   );
   const recentIds = [...new Set(usedIds)].slice(0, RECENT_COUNT);
 
   return (
-    <Dialog title="Add exercise" size="sheet" onClose={onClose}>
-      <div className="flex-1 overflow-y-auto px-3 pt-2 pb-8">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      aria-labelledby="exercise-picker-title"
+      fullScreen={isPhone}
+      fullWidth
+      maxWidth="sm"
+      slotProps={{ paper: { sx: { height: { sm: '80dvh' } } } }}
+    >
+      <DialogTitle
+        id="exercise-picker-title"
+        sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 2 }}
+      >
+        Add exercise
+        <IconButton aria-label="Close" edge="end" onClick={onClose}>
+          <Close />
+        </IconButton>
+      </DialogTitle>
+      <DialogContent sx={{ px: 2 }}>
         <ExerciseBrowser
           recentIds={recentIds}
           renderRow={(exercise, content) => (
-            <button type="button" className={exerciseRowStyles} onClick={() => onPick(exercise)}>
+            <ListItemButton
+              component="button"
+              onClick={() => onPick(exercise)}
+              sx={{ ...exerciseRowStyles, width: 'calc(100% + 16px)', textAlign: 'left' }}
+            >
               {content}
-            </button>
+            </ListItemButton>
           )}
           onCreated={onPick}
         />
-      </div>
+      </DialogContent>
     </Dialog>
   );
 }

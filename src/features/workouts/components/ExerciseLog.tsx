@@ -1,7 +1,15 @@
-import { Link } from 'react-router';
+import ArrowUpward from '@mui/icons-material/ArrowUpward';
+import DeleteOutline from '@mui/icons-material/DeleteOutlined';
+import EmojiEvents from '@mui/icons-material/EmojiEvents';
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import Link from '@mui/material/Link';
+import Typography from '@mui/material/Typography';
+import { Link as RouterLink } from 'react-router';
+import { EquipmentPicture } from '@/features/exercises/components/EquipmentPicture';
 import { isWeightOptional } from '@/features/exercises/exercise';
 import { fromKg, toKg, type WeightUnit } from '@/shared/lib/units';
-import { Button } from '@/shared/ui/Button';
 import {
   addSet,
   completeSet,
@@ -25,7 +33,7 @@ type ExerciseLogProps = {
   lastSets: WorkoutSet[];
   /** The heaviest this exercise has been lifted before, or null if never. */
   previousBestKg: number | null;
-  position: number;
+  isFirst: boolean;
   update: (change: (draft: Draft) => Draft) => void;
 };
 
@@ -59,7 +67,7 @@ export function ExerciseLog({
   unit,
   lastSets,
   previousBestKg,
-  position,
+  isFirst,
   update,
 }: ExerciseLogProps) {
   const suggestions = exercise.sets.map((_, index) =>
@@ -74,31 +82,36 @@ export function ExerciseLog({
 
   return (
     <section aria-label={exercise.exerciseName}>
-      <div className="pr-2 pl-10">
-        <h2 className="break-words">
-          {position}.{' '}
-          <Link
-            to={`/exercises/${exercise.exerciseId}`}
-            className="underline decoration-[1.5px] underline-offset-4 hover:decoration-2"
-          >
-            {exercise.exerciseName}
-          </Link>
-        </h2>
-        {exercise.equipment === 'barbell' && (
-          <div className="flex h-8 items-center">
-            {nextWeight !== null && <PlateDiagram weight={nextWeight} unit={unit} />}
-          </div>
-        )}
-      </div>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1.5 }}>
+        <EquipmentPicture equipment={exercise.equipment} size={72} />
+        <Box sx={{ minWidth: 0 }}>
+          <Typography variant="h2">
+            <Link
+              component={RouterLink}
+              to={`/exercises/${exercise.exerciseId}`}
+              color="inherit"
+              underline="hover"
+            >
+              {exercise.exerciseName}
+            </Link>
+          </Typography>
+          {exercise.equipment === 'barbell' && nextWeight !== null && (
+            <PlateDiagram weight={nextWeight} unit={unit} />
+          )}
+        </Box>
+      </Box>
 
-      <div aria-hidden="true" className={`${setGridStyles} text-sm font-semibold`}>
-        <span className="text-center">Set</span>
-        <span className="pl-2">Last time</span>
-        <span className="text-center">{unit}</span>
-        <span className="text-center">Reps</span>
-        <span className="text-center">Done</span>
-      </div>
-      <ol>
+      <Box aria-hidden="true" sx={{ ...setGridStyles, color: 'text.secondary', fontSize: 14 }}>
+        <span>Set</span>
+        <span>Last time</span>
+        <Box sx={{ textAlign: 'center' }}>{unit}</Box>
+        <Box sx={{ textAlign: 'center' }}>Reps</Box>
+        <span>Done</span>
+      </Box>
+      <Box
+        component="ol"
+        sx={{ listStyle: 'none', p: 0, m: 0, mt: 0.5, display: 'grid', gap: 0.5 }}
+      >
         {exercise.sets.map((set, index) => {
           const last = lastSets[index];
           return (
@@ -119,39 +132,43 @@ export function ExerciseLog({
             />
           );
         })}
-      </ol>
+      </Box>
 
       {record && (
-        <p className="pl-10 font-pen text-note text-red-pen">
-          new best! +{record.gain} {unit}
-        </p>
+        <Typography
+          sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 1, pl: 1, fontWeight: 700 }}
+        >
+          <EmojiEvents color="secondary" />
+          New best, up {record.gain} {unit}
+        </Typography>
       )}
 
-      <div className="flex flex-wrap items-center gap-x-2 pt-2 pr-2 pl-10 text-sm">
-        <Button onClick={() => update((draft) => addSet(draft, exercise.id))}>Add set</Button>
+      <Box sx={{ mt: 1, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 0.5 }}>
+        <Button variant="outlined" onClick={() => update((draft) => addSet(draft, exercise.id))}>
+          Add set
+        </Button>
         {finalSet && exercise.sets.length > 1 && (
-          <Button
-            variant="quiet"
-            onClick={() => update((draft) => removeSet(draft, exercise.id, finalSet.id))}
-          >
+          <Button onClick={() => update((draft) => removeSet(draft, exercise.id, finalSet.id))}>
             Remove set
           </Button>
         )}
-        {position > 1 && (
-          <Button
-            variant="quiet"
-            onClick={() => update((draft) => moveExerciseUp(draft, exercise.id))}
+        <Box sx={{ ml: 'auto', display: 'flex' }}>
+          {!isFirst && (
+            <IconButton
+              aria-label={`Move ${exercise.exerciseName} up`}
+              onClick={() => update((draft) => moveExerciseUp(draft, exercise.id))}
+            >
+              <ArrowUpward />
+            </IconButton>
+          )}
+          <IconButton
+            aria-label={`Remove ${exercise.exerciseName}`}
+            onClick={() => update((draft) => removeExercise(draft, exercise.id))}
           >
-            Move up
-          </Button>
-        )}
-        <Button
-          variant="quiet"
-          onClick={() => update((draft) => removeExercise(draft, exercise.id))}
-        >
-          Remove exercise
-        </Button>
-      </div>
+            <DeleteOutline />
+          </IconButton>
+        </Box>
+      </Box>
     </section>
   );
 }

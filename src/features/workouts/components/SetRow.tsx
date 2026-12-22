@@ -1,7 +1,10 @@
-import { useState } from 'react';
-import { cn } from '@/shared/lib/cn';
+import Check from '@mui/icons-material/Check';
+import Box from '@mui/material/Box';
+import IconButton from '@mui/material/IconButton';
+import InputBase from '@mui/material/InputBase';
+import Typography from '@mui/material/Typography';
+import { useState, type ComponentProps } from 'react';
 import type { WeightUnit } from '@/shared/lib/units';
-import { PenTick, RecordRing } from '@/shared/ui/PenMarks';
 import type { DraftSet, SetValues } from '../draft';
 import { parseReps, parseWeight } from '../setInput';
 
@@ -21,12 +24,13 @@ type SetRowProps = {
   onReopen: () => void;
 };
 
-/** The first column is the page margin; the row runs to the right edge of the page. */
-export const setGridStyles =
-  'grid grid-cols-[calc(var(--spacing)*8)_minmax(0,1fr)_calc(var(--spacing)*15)_calc(var(--spacing)*11)_calc(var(--spacing)*8)]';
-
-const inputStyles =
-  'h-8 w-full min-w-0 border-[1.5px] text-center font-pen text-number text-pen outline-offset-0';
+export const setGridStyles = {
+  display: 'grid',
+  gridTemplateColumns: '24px minmax(0, 1fr) 88px 64px 48px',
+  alignItems: 'center',
+  gap: 1,
+  pl: 1,
+};
 
 export function SetRow({
   number,
@@ -60,67 +64,97 @@ export function SetRow({
     }
   };
 
-  const inputColors = set.done ? 'border-transparent bg-transparent' : 'border-pen bg-box';
-
   return (
     <li>
-      <form
+      <Box
+        component="form"
         noValidate
         aria-label={`Set ${number}`}
-        className={setGridStyles}
+        sx={[
+          setGridStyles,
+          { py: 0.5, borderRadius: 1 },
+          set.done && { bgcolor: 'picture.ground', color: 'picture.ink' },
+        ]}
         onSubmit={(event) => {
           event.preventDefault();
           if (set.done) onReopen();
           else complete();
         }}
       >
-        <span className="text-center font-pen text-number text-pen">{number}</span>
-        <span className="self-end truncate pl-2 text-sm">{last ?? '–'}</span>
-        <span className="relative px-0.5">
-          <input
-            aria-label={`Weight in ${unit}, set ${number}`}
-            className={cn(inputStyles, inputColors)}
-            inputMode="decimal"
-            autoComplete="off"
-            enterKeyHint="done"
-            placeholder={suggestion.weight}
-            value={set.weight}
-            onChange={(event) => edit({ weight: event.target.value })}
-            onFocus={(event) => event.target.select()}
-          />
-          {isRecord && <RecordRing className="inset-0 size-full" />}
-        </span>
-        <span className="px-0.5">
-          <input
-            aria-label={`Reps, set ${number}`}
-            className={cn(inputStyles, inputColors)}
-            inputMode="numeric"
-            autoComplete="off"
-            enterKeyHint="done"
-            placeholder={suggestion.reps}
-            value={set.reps}
-            onChange={(event) => edit({ reps: event.target.value })}
-            onFocus={(event) => event.target.select()}
-          />
-        </span>
-        <button
+        <Typography sx={{ fontWeight: 700 }}>{number}</Typography>
+        <Typography noWrap color={set.done ? 'inherit' : 'textSecondary'}>
+          {last ?? '–'}
+        </Typography>
+        <NumberInput
+          done={set.done}
+          highlight={isRecord}
+          value={set.weight}
+          placeholder={suggestion.weight}
+          onChange={(event) => edit({ weight: event.target.value })}
+          inputProps={{ 'aria-label': `Weight in ${unit}, set ${number}`, inputMode: 'decimal' }}
+        />
+        <NumberInput
+          done={set.done}
+          value={set.reps}
+          placeholder={suggestion.reps}
+          onChange={(event) => edit({ reps: event.target.value })}
+          inputProps={{ 'aria-label': `Reps, set ${number}`, inputMode: 'numeric' }}
+        />
+        <IconButton
           type="submit"
           aria-pressed={set.done}
           aria-label={`Set ${number} done`}
-          className="group grid size-8 place-items-center text-pen outline-offset-[-2px]"
+          sx={[
+            { width: 44, height: 44, border: '2px solid', borderColor: 'divider' },
+            { '&:hover': { borderColor: 'primary.main', color: 'primary.main' } },
+            set.done && {
+              '&, &:hover': { bgcolor: '#12483f', borderColor: '#12483f', color: '#fff' },
+            },
+          ]}
         >
-          {set.done ? (
-            <PenTick />
-          ) : (
-            <span className="size-4 border-[1.5px] border-print bg-box group-hover:border-[2.5px] group-hover:border-pen" />
-          )}
-        </button>
-      </form>
+          <Check />
+        </IconButton>
+      </Box>
       {problem && (
-        <p role="alert" className="pl-10 font-semibold text-red-pen">
+        <Typography role="alert" color="error" sx={{ pl: 5, py: 0.5, fontWeight: 500 }}>
           {problem}
-        </p>
+        </Typography>
       )}
     </li>
+  );
+}
+
+type NumberInputProps = Pick<
+  ComponentProps<typeof InputBase>,
+  'value' | 'placeholder' | 'onChange'
+> & {
+  done: boolean;
+  highlight?: boolean;
+  inputProps: Record<string, string>;
+};
+
+function NumberInput({ done, highlight = false, inputProps, ...props }: NumberInputProps) {
+  return (
+    <InputBase
+      {...props}
+      autoComplete="off"
+      onFocus={(event) => event.target.select()}
+      slotProps={{ input: { ...inputProps, enterKeyHint: 'done' } }}
+      sx={[
+        (theme) => ({
+          ...theme.typography.h4,
+          height: 48,
+          color: 'inherit',
+          border: '1.5px solid',
+          borderColor: 'text.secondary',
+          borderRadius: '10px',
+          '&.Mui-focused': { borderColor: 'primary.main', boxShadow: '0 0 0 1.5px currentColor' },
+          '& input': { textAlign: 'center', p: 0, fontVariantNumeric: 'tabular-nums' },
+          '& input::placeholder': { color: 'text.secondary', opacity: 1, fontWeight: 500 },
+        }),
+        done && { borderColor: 'transparent' },
+        highlight && { bgcolor: 'secondary.main', color: 'secondary.contrastText' },
+      ]}
+    />
   );
 }

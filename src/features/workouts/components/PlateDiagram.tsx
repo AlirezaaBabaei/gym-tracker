@@ -1,3 +1,5 @@
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 import type { WeightUnit } from '@/shared/lib/units';
 import { platesPerSide } from '../plates';
 
@@ -27,9 +29,9 @@ const SIZES: Record<WeightUnit, Record<number, PlateSize>> = {
 const HEIGHT = 40;
 const MIDDLE = HEIGHT / 2;
 const COLLAR = 20;
-const GAP = 3;
+const GAP = 2;
 
-/** A pen sketch of one end of the bar, loaded for the given weight. */
+/** A drawing of one end of the bar, loaded for the given weight. */
 export function PlateDiagram({ weight, unit }: { weight: number; unit: WeightUnit }) {
   const plates = platesPerSide(weight, unit);
   if (!plates) return null;
@@ -42,20 +44,19 @@ export function PlateDiagram({ weight, unit }: { weight: number; unit: WeightUni
   const width = platesEnd + 16;
 
   return (
-    <p className="flex items-center gap-2">
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minHeight: HEIGHT }}>
       <svg
         width={width}
         height={HEIGHT}
         viewBox={`0 0 ${width} ${HEIGHT}`}
         aria-hidden="true"
-        className="fill-box stroke-pen"
-        strokeWidth={1.5}
-        strokeLinejoin="round"
-        strokeLinecap="round"
+        fill="currentColor"
       >
-        <path d={`M1 ${MIDDLE}H${COLLAR}`} strokeWidth={2} />
-        <path d={`M${COLLAR} ${MIDDLE - 3}H${width - 1}V${MIDDLE + 3}H${COLLAR}Z`} />
-        <path d={`M${COLLAR} ${MIDDLE - 7}V${MIDDLE + 7}`} strokeWidth={2.5} />
+        <g opacity={0.45}>
+          <rect y={MIDDLE - 1.5} width={COLLAR} height={3} />
+          <rect x={COLLAR} y={MIDDLE - 3} width={width - COLLAR} height={6} rx={1} />
+          <rect x={COLLAR - 1} y={MIDDLE - 7} width={3} height={14} />
+        </g>
         {sizes.map((size, index) => (
           <rect
             key={index}
@@ -63,13 +64,13 @@ export function PlateDiagram({ weight, unit }: { weight: number; unit: WeightUni
             y={MIDDLE - size.height / 2}
             width={size.width}
             height={size.height}
-            rx={1}
+            rx={1.5}
           />
         ))}
       </svg>
-      <span className="text-sm">
+      <Typography variant="body2">
         {plates.length === 0 ? 'Empty bar' : `${plates.join(' + ')} ${unit} each side`}
-      </span>
-    </p>
+      </Typography>
+    </Box>
   );
 }
