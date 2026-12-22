@@ -1,3 +1,4 @@
+import Button from '@mui/material/Button';
 import { Link, type RouteObject } from 'react-router';
 import { NewPasswordPage } from '@/features/auth/NewPasswordPage';
 import { ExercisesPage } from '@/features/exercises/ExercisesPage';
@@ -7,7 +8,6 @@ import { HomePage } from '@/features/home/HomePage';
 import { ExercisePage } from '@/features/progress/ExercisePage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { ActiveWorkoutPage } from '@/features/workouts/ActiveWorkoutPage';
-import { buttonStyles } from '@/shared/ui/buttonStyles';
 import { Page } from '@/shared/ui/Page';
 import { AppLayout } from './AppLayout';
 import { AuthGate } from './AuthGate';
@@ -16,9 +16,9 @@ import { ErrorPage } from './ErrorPage';
 function NotFoundPage() {
   return (
     <Page title="Page not found">
-      <Link to="/" className={buttonStyles('primary')}>
+      <Button component={Link} to="/" variant="contained">
         Go to Train
-      </Link>
+      </Button>
     </Page>
   );
 }
