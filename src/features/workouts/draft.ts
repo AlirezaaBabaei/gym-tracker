@@ -1,4 +1,5 @@
 import type { Equipment, Exercise } from '@/features/exercises/exercise';
+import { newId } from '@/shared/lib/newId';
 import { toKg, type WeightUnit } from '@/shared/lib/units';
 import { parseReps, parseWeight } from './setInput';
 import type { Workout } from './workout';
@@ -29,7 +30,7 @@ export type SetValues = Pick<DraftSet, 'weight' | 'reps'>;
 const DEFAULT_SET_COUNT = 3;
 
 function emptySet(): DraftSet {
-  return { id: crypto.randomUUID(), weight: '', reps: '', done: false };
+  return { id: newId(), weight: '', reps: '', done: false };
 }
 
 function defaultName(date: Date): string {
@@ -41,7 +42,7 @@ function defaultName(date: Date): string {
 
 export function createDraft(unit: WeightUnit, now = new Date()): Draft {
   return {
-    id: crypto.randomUUID(),
+    id: newId(),
     name: defaultName(now),
     startedAt: now.toISOString(),
     unit,
@@ -51,7 +52,7 @@ export function createDraft(unit: WeightUnit, now = new Date()): Draft {
 
 export function addExercise(draft: Draft, exercise: Exercise, setCount?: number): Draft {
   const added: DraftExercise = {
-    id: crypto.randomUUID(),
+    id: newId(),
     exerciseId: exercise.id,
     exerciseName: exercise.name,
     equipment: exercise.equipment,

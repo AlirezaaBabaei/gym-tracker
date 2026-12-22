@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useUser } from '@/features/auth/authContext';
+import { newId } from '@/shared/lib/newId';
 import { customExerciseStore } from './data/customExerciseStore';
 import type { Exercise, NewExercise } from './exercise';
 
@@ -38,7 +39,7 @@ export function useAddExercise() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (input: NewExercise): Promise<Exercise> => {
-      const exercise: Exercise = { ...input, id: crypto.randomUUID(), custom: true };
+      const exercise: Exercise = { ...input, id: newId(), custom: true };
       await customExerciseStore.add(exercise);
       return exercise;
     },
