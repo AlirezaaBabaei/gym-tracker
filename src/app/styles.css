@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+
+/*
+ * One font (Archivo) used at two widths, and one accent: a highlighter yellow
+ * that only ever means "done" or "do this next". Exercise names and numbers run
+ * condensed so a whole set fits on a phone; everything else runs at normal width.
+ */
+:root {
+  color-scheme: light dark;
+  --floor: #f1f2ef;
+  --sheet: #fbfbf9;
+  --ink: #161816;
+  --ink-soft: #575d57;
+  --rule: #cdd1ca;
+  --field: #868d85;
+  --danger: #ab2219;
+  --chart-line: #8a6a00;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --floor: #151716;
+    --sheet: #1e2120;
+    --ink: #eceee9;
+    --ink-soft: #a2a9a1;
+    --rule: #363b37;
+    --field: #737b73;
+    --danger: #ff8d7e;
+    --chart-line: #f5c518;
+  }
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-floor: var(--floor);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-field: var(--field);
+  --color-danger: var(--danger);
+  --color-chart-line: var(--chart-line);
+  --color-mark: #f5c518;
+  --color-on-mark: #161816;
+
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --radius-*: initial;
+  --radius-sm: 3px;
+}
+
+@utility condensed {
+  font-stretch: 75%;
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@layer base {
+  body {
+    @apply bg-floor font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-bold condensed;
+  }
+
+  button,
+  select,
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  ::placeholder {
+    color: var(--ink-soft);
+    opacity: 1;
+  }
+
+  /* Number inputs are typed, not stepped. */
+  input::-webkit-search-cancel-button {
+    display: none;
+  }
+}
