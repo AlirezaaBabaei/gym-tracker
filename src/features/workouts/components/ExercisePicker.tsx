@@ -20,7 +20,7 @@ export function ExercisePicker({ workouts, onPick, onClose }: ExercisePickerProp
 
   return (
     <Dialog title="Add exercise" size="sheet" onClose={onClose}>
-      <div className="flex-1 overflow-y-auto px-4 pt-1 pb-8">
+      <div className="flex-1 overflow-y-auto px-3 pt-2 pb-8">
         <ExerciseBrowser
           recentIds={recentIds}
           renderRow={(exercise, content) => (
