@@ -13,11 +13,6 @@ export function formatDay(iso: string, now = new Date()): string {
   return date.getFullYear() === now.getFullYear() ? day.format(date) : dayWithYear.format(date);
 }
 
-/** The day of the month, such as "21". */
-export function formatDayNumber(iso: string): string {
-  return String(new Date(iso).getDate());
-}
-
 export function formatMonth(iso: string): string {
   return month.format(new Date(iso));
 }
@@ -35,6 +30,22 @@ export function formatDuration(startIso: string, endIso: string): string {
 
 export function isSameDay(a: Date, b: Date): boolean {
   return a.toDateString() === b.toDateString();
+}
+
+/** The local day as "2026-12-21", the form date inputs use. */
+export function toDay(date: Date): string {
+  const pad = (value: number, length: number) => String(value).padStart(length, '0');
+  return [pad(date.getFullYear(), 4), pad(date.getMonth() + 1, 2), pad(date.getDate(), 2)].join(
+    '-',
+  );
+}
+
+/** The same time of day on another day. */
+export function moveToDay(iso: string, day: string): string {
+  const [year = 0, monthNumber = 1, dayOfMonth = 1] = day.split('-').map(Number);
+  const date = new Date(iso);
+  date.setFullYear(year, monthNumber - 1, dayOfMonth);
+  return date.toISOString();
 }
 
 /** The seven days, Monday first, of the week that contains `date`. */
