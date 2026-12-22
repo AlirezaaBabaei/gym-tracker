@@ -1,3 +1,5 @@
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 import { useWorkouts } from '@/features/workouts/useWorkouts';
 import type { Workout } from '@/features/workouts/workout';
 import { formatMonth } from '@/shared/lib/dates';
@@ -13,24 +15,33 @@ export function HistoryPage() {
   const { data: workouts, isPending, isError } = useWorkouts();
   return (
     <Page title="History">
-      <div className="grid gap-4">
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 4, maxWidth: 880 }}>
         {isPending && <Loading label="Loading your workouts" />}
         {isError && (
           <ErrorMessage>Your workouts couldn’t be loaded. Check your connection.</ErrorMessage>
         )}
-        {workouts?.length === 0 && <p>Finished workouts are listed here, newest first.</p>}
+        {workouts?.length === 0 && (
+          <Typography>Finished workouts are listed here, newest first.</Typography>
+        )}
         {groupByMonth(workouts ?? []).map(([month, monthWorkouts]) => (
           <section key={month}>
-            <h2 className="flex max-w-160 items-end justify-between gap-2">
-              {month}
-              <span className="font-print text-sm text-print">
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'space-between',
+                mb: 1,
+              }}
+            >
+              <Typography variant="h2">{month}</Typography>
+              <Typography variant="body2" color="textSecondary">
                 {monthWorkouts.length} {monthWorkouts.length === 1 ? 'workout' : 'workouts'}
-              </span>
-            </h2>
+              </Typography>
+            </Box>
             <WorkoutList workouts={monthWorkouts} />
           </section>
         ))}
-      </div>
+      </Box>
     </Page>
   );
 }

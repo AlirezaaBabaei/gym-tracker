@@ -1,56 +1,53 @@
-import { useNavigate } from 'react-router';
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 import { WorkoutList } from '@/features/history/WorkoutList';
-import { useDraft } from '@/features/workouts/draftContext';
 import { useWorkouts } from '@/features/workouts/useWorkouts';
 import { isSupabaseConfigured } from '@/shared/db/client';
-import { Button } from '@/shared/ui/Button';
 import { ErrorMessage, Loading } from '@/shared/ui/Message';
-import { Page } from '@/shared/ui/Page';
+import { StartPanel } from './StartPanel';
 import { WeekStrip } from './WeekStrip';
 
 const RECENT_COUNT = 5;
 
 export function HomePage() {
   const { data: workouts, isPending, isError } = useWorkouts();
-  const { draft, start } = useDraft();
-  const navigate = useNavigate();
-
   return (
-    <Page title="Train">
-      <div className="grid gap-4">
-        <section aria-label="This week">
+    <Box sx={{ maxWidth: { md: 960 }, px: { md: 5 }, pt: { md: 4 }, pb: 6 }}>
+      <title>Train · Gym Tracker</title>
+      <StartPanel />
+      <Box
+        sx={{
+          px: { xs: 2, md: 0 },
+          mt: 3,
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1fr)',
+          gap: 4,
+        }}
+      >
+        <Box component="section" aria-label="This week" sx={{ maxWidth: 560 }}>
           <WeekStrip workouts={workouts ?? []} />
-        </section>
-
-        <Button
-          variant="primary"
-          className="h-12 max-w-100"
-          onClick={() => {
-            start();
-            void navigate('/workout');
-          }}
-        >
-          {draft ? 'Continue workout' : 'Start workout'}
-        </Button>
-
+        </Box>
         <section>
-          <h2>Last workouts</h2>
+          <Typography variant="h2" sx={{ mb: 1 }}>
+            Last workouts
+          </Typography>
           {isPending && <Loading label="Loading your workouts" />}
           {isError && (
             <ErrorMessage>Your workouts couldn’t be loaded. Check your connection.</ErrorMessage>
           )}
-          {workouts?.length === 0 && <p>Nothing logged yet. Your first workout will show here.</p>}
+          {workouts?.length === 0 && (
+            <Typography>Nothing logged yet. Your first workout will show here.</Typography>
+          )}
           {workouts && workouts.length > 0 && (
             <WorkoutList workouts={workouts.slice(0, RECENT_COUNT)} />
           )}
         </section>
-
         {!isSupabaseConfigured && (
-          <p className="max-w-100 text-sm">
+          <Typography variant="body2" color="textSecondary">
             Workouts are saved in this browser only. Clearing its data deletes them.
-          </p>
+          </Typography>
         )}
-      </div>
-    </Page>
+      </Box>
+    </Box>
   );
 }

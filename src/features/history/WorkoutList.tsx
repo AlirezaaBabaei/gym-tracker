@@ -1,35 +1,49 @@
+import Box from '@mui/material/Box';
+import List from '@mui/material/List';
+import ListItem from '@mui/material/ListItem';
+import ListItemButton from '@mui/material/ListItemButton';
+import Typography from '@mui/material/Typography';
 import { Link } from 'react-router';
+import { EquipmentPicture } from '@/features/exercises/components/EquipmentPicture';
+import { useEquipmentLookup } from '@/features/exercises/useExercises';
 import { countSets, type Workout } from '@/features/workouts/workout';
-import { formatDay, formatDayNumber } from '@/shared/lib/dates';
-import { marginRowStyles } from '@/shared/ui/marginStyles';
+import { formatDay } from '@/shared/lib/dates';
 
-/** One entry per workout, with its day of the month written in the margin. */
+/** Each workout is pictured by the equipment it used. */
 export function WorkoutList({ workouts }: { workouts: Workout[] }) {
+  const equipmentOf = useEquipmentLookup();
   return (
-    <ul className="max-w-160">
+    <List disablePadding>
       {workouts.map((workout) => {
         const sets = countSets(workout);
         return (
-          <li key={workout.id} className="mb-4">
-            <Link to={`/history/${workout.id}`} className={`${marginRowStyles} group`}>
-              <span aria-hidden="true" className="text-center font-pen text-line text-pen">
-                {formatDayNumber(workout.startedAt)}
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate font-pen text-line text-pen decoration-[1.5px] underline-offset-4 group-hover:underline">
+          <ListItem key={workout.id} disablePadding>
+            <ListItemButton
+              component={Link}
+              to={`/history/${workout.id}`}
+              sx={{ gap: 2, px: 1, mx: -1, borderRadius: 1 }}
+            >
+              <EquipmentPicture
+                equipment={[
+                  ...new Set(workout.exercises.map((exercise) => equipmentOf(exercise.exerciseId))),
+                ]}
+                size={64}
+              />
+              <Box sx={{ minWidth: 0, flex: 1 }}>
+                <Typography variant="h3" component="p">
                   {workout.name}
-                </span>
-                <span className="block text-sm">
+                </Typography>
+                <Typography variant="body2">
                   {formatDay(workout.startedAt)}, {sets} {sets === 1 ? 'set' : 'sets'}
-                </span>
-                <span className="block truncate text-sm">
+                </Typography>
+                <Typography variant="body2" color="textSecondary" noWrap>
                   {workout.exercises.map((exercise) => exercise.exerciseName).join(', ')}
-                </span>
-              </span>
-            </Link>
-          </li>
+                </Typography>
+              </Box>
+            </ListItemButton>
+          </ListItem>
         );
       })}
-    </ul>
+    </List>
   );
 }
