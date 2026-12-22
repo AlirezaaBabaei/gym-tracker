@@ -1,3 +1,73 @@
 # Gym Tracker
 
-A web app for logging sets, reps and weight at the gym.
+A web app for logging sets, reps and weight at the gym. It is built for a phone first and works on a desktop too.
+
+- Log workouts with last time’s numbers next to every set
+- See which plates to load for barbell lifts
+- Search 741 exercises by name, muscle and equipment, or add your own
+- Look back through your history, records and progress charts
+- Sign in to see the same data on every device
+
+## Run it
+
+You need Node 22.13 or newer.
+
+```sh
+npm install
+npm run dev
+```
+
+Open the address it prints. Without a Supabase project there is no sign-in, and workouts are saved in that browser only.
+
+## Connect Supabase
+
+Supabase provides the database and sign-in.
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor**, paste all of [`supabase/migrations/20261222000000_initial_schema.sql`](supabase/migrations/20261222000000_initial_schema.sql) and run it once.
+3. Copy `.env.example` to `.env.local`. Fill in the project URL and the **publishable** key. Never use the secret key here.
+4. Under **Authentication > URL Configuration**, set the site URL to where the app runs (`http://localhost:5173` while developing) and add `http://localhost:5173/new-password` as a redirect URL.
+5. Restart `npm run dev`. The app now opens on the sign-in page.
+
+Workouts logged before this stay in the browser. They are not moved to your account.
+
+## Put it online
+
+`npm run build` writes a static site to `dist`. Any static host works if it serves `index.html` for unknown paths. Set the two `VITE_` variables there, and add the site’s address to the Supabase URL settings.
+
+## Code layout
+
+```
+src/
+  app/         Routes, page layout and global styles
+  features/    One folder per part of the app
+    auth/        Sign-in, sign-up, password reset
+    exercises/   Catalog, search, custom exercises
+    workouts/    Logging a workout, and storing finished ones
+    history/     Past workouts
+    progress/    Records and charts
+    home/        Start screen
+    settings/    Weight unit and account
+  shared/      UI parts, helpers and the database client; knows nothing of features
+supabase/      Database schema and its tests
+scripts/       Rebuilds the exercise catalog
+```
+
+A few decisions worth knowing:
+
+- **The workout in progress lives on the device.** It is sent to the database once, when finished, so a poor signal in the gym can’t lose a set.
+- **Weights are stored in kilograms** and converted for display.
+- **Records are worked out from history**, not stored, so deleting a workout corrects them.
+- **Each user can only reach their own rows.** The database enforces this with row level security.
+
+## Checks
+
+| Command                   | What it does                         |
+| ------------------------- | ------------------------------------ |
+| `npm test`                | Unit, screen and database tests      |
+| `npm run lint`            | ESLint with strict TypeScript rules  |
+| `npm run typecheck`       | TypeScript                           |
+| `npm run format`          | Prettier                             |
+| `npm run exercises:build` | Rebuilds the catalog from its source |
+
+The exercise list comes from [free-exercise-db](https://github.com/yuhonas/free-exercise-db), which is in the public domain.
