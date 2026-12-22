@@ -3,6 +3,8 @@
 A web app for logging sets, reps and weight at the gym. It is built for a phone first and works on a desktop too.
 
 - Log workouts with last time’s numbers next to every set
+- Repeat an earlier workout, with its numbers filled in or left empty
+- Log a workout for an earlier day, or change its date later
 - See which plates to load for barbell lifts
 - Search 741 exercises by name, muscle and equipment, or add your own
 - Look back through your history, records and progress charts
@@ -39,7 +41,7 @@ Workouts logged before this stay in the browser. They are not moved to your acco
 
 ```
 src/
-  app/         Routes, page layout and global styles
+  app/         Routes, page layout and the theme
   features/    One folder per part of the app
     auth/        Sign-in, sign-up, password reset
     exercises/   Catalog, search, custom exercises
@@ -58,7 +60,7 @@ A few decisions worth knowing:
 - **The workout in progress lives on the device.** It is sent to the database once, when finished, so a poor signal in the gym can’t lose a set.
 - **Weights are stored in kilograms** and converted for display.
 - **Records are worked out from history**, not stored, so deleting a workout corrects them.
-- **The design is a squared-paper notebook.** Handwriting is what you wrote, print is what the app says, and red marks records and warnings. One square is 26px, or 4 spacing units; `src/app/styles.css` explains the rest.
+- **The interface is built with [MUI](https://mui.com/material-ui/).** Colours, type and shape are set once in `src/app/theme.ts`. The equipment pictures are SVG files in `src/features/exercises/pictures`.
 - **Each user can only reach their own rows.** The database enforces this with row level security.
 
 ## Checks
