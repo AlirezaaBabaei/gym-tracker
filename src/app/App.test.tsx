@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
@@ -65,6 +65,51 @@ describe('logging a workout', () => {
 
     openApp('/workout');
     expect(await screen.findByLabelText('Reps, set 1')).toHaveValue('5');
+  });
+});
+
+describe('a past workout', () => {
+  const pushDay = {
+    id: 'push-day',
+    name: 'Push day',
+    startedAt: '2026-01-05T17:00:00.000Z',
+    finishedAt: '2026-01-05T18:00:00.000Z',
+    exercises: [
+      {
+        id: 'press',
+        exerciseId: 'my-press',
+        exerciseName: 'My press',
+        sets: [{ id: 'press-1', weightKg: 60, reps: 8 }],
+      },
+    ],
+  };
+
+  it.each([
+    ['Fill in the numbers', '60', '8'],
+    ['Leave the numbers empty', '', ''],
+  ])('can be repeated: %s', async (choice, weight, reps) => {
+    localStorage.setItem('gymtracker.workouts', JSON.stringify([pushDay]));
+    const user = userEvent.setup();
+    openApp();
+    await user.click(await screen.findByRole('button', { name: 'Repeat Push day' }));
+    await user.click(await screen.findByRole('button', { name: new RegExp(`^${choice}`) }));
+
+    const weightField = await screen.findByLabelText('Weight in kg, set 1');
+    expect(weightField).toHaveValue(weight);
+    expect(weightField).toHaveAttribute('placeholder', '60');
+    expect(screen.getByLabelText('Reps, set 1')).toHaveValue(reps);
+    expect(screen.getByRole('button', { name: 'Set 1 done' })).not.toBePressed();
+    expect(screen.getByLabelText('Workout name')).toHaveValue('Push day');
+  });
+
+  it('can move to another date', async () => {
+    localStorage.setItem('gymtracker.workouts', JSON.stringify([pushDay]));
+    const user = userEvent.setup();
+    openApp('/history/push-day');
+    await user.click(await screen.findByRole('button', { name: 'Change date' }));
+    fireEvent.change(await screen.findByLabelText('Date'), { target: { value: '2025-12-30' } });
+    await user.click(screen.getByRole('button', { name: 'Save date' }));
+    expect(await screen.findByText(/^30 Dec 2025 at/)).toBeInTheDocument();
   });
 });
 

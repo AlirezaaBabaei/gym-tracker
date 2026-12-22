@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography';
 import { Link } from 'react-router';
 import { EquipmentPicture } from '@/features/exercises/components/EquipmentPicture';
 import { useEquipmentLookup } from '@/features/exercises/useExercises';
+import { RepeatWorkout } from '@/features/workouts/components/RepeatWorkout';
 import { countSets, type Workout } from '@/features/workouts/workout';
 import { formatDay } from '@/shared/lib/dates';
 
@@ -17,11 +18,11 @@ export function WorkoutList({ workouts }: { workouts: Workout[] }) {
       {workouts.map((workout) => {
         const sets = countSets(workout);
         return (
-          <ListItem key={workout.id} disablePadding>
+          <ListItem key={workout.id} disablePadding sx={{ gap: 1 }}>
             <ListItemButton
               component={Link}
               to={`/history/${workout.id}`}
-              sx={{ gap: 2, px: 1, mx: -1, borderRadius: 1 }}
+              sx={{ gap: 2, minWidth: 0, px: 1, ml: -1, borderRadius: 1 }}
             >
               <EquipmentPicture
                 equipment={[
@@ -41,6 +42,7 @@ export function WorkoutList({ workouts }: { workouts: Workout[] }) {
                 </Typography>
               </Box>
             </ListItemButton>
+            <RepeatWorkout workout={workout} />
           </ListItem>
         );
       })}

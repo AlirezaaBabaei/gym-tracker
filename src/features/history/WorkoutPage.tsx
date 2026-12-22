@@ -10,11 +10,19 @@ import { EquipmentPicture } from '@/features/exercises/components/EquipmentPictu
 import { useEquipmentLookup } from '@/features/exercises/useExercises';
 import { newRecordSetIds } from '@/features/progress/records';
 import { useWeightUnit } from '@/features/settings/weightUnit';
-import { useDeleteWorkout, useWorkouts } from '@/features/workouts/useWorkouts';
-import { countSets, formatSet, totalVolumeKg, type Workout } from '@/features/workouts/workout';
-import { formatDay, formatDuration, formatTime } from '@/shared/lib/dates';
+import { RepeatWorkout } from '@/features/workouts/components/RepeatWorkout';
+import { useDeleteWorkout, useSaveWorkout, useWorkouts } from '@/features/workouts/useWorkouts';
+import {
+  countSets,
+  formatSet,
+  moveWorkoutToDay,
+  totalVolumeKg,
+  type Workout,
+} from '@/features/workouts/workout';
+import { formatDay, formatDuration, formatTime, toDay } from '@/shared/lib/dates';
 import { fromKg } from '@/shared/lib/units';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+import { DayField } from '@/shared/ui/DayField';
 import { ErrorMessage, Loading } from '@/shared/ui/Message';
 import { Page } from '@/shared/ui/Page';
 
@@ -56,6 +64,10 @@ function WorkoutDetails({ workout, workouts }: { workout: Workout; workouts: Wor
           {setCount === 1 ? 'set' : 'sets'}
           {volume > 0 && `, ${Math.round(volume).toLocaleString('en')} ${unit} lifted in total`}.
         </Typography>
+        <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 4 }}>
+          <RepeatWorkout workout={workout} prominent />
+          <ChangeDate workout={workout} />
+        </Box>
         <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, display: 'grid', gap: 3 }}>
           {workout.exercises.map((exercise) => (
             <Box component="li" key={exercise.id} sx={{ display: 'flex', gap: 2 }}>
@@ -109,6 +121,42 @@ function WorkoutDetails({ workout, workouts }: { workout: Workout; workouts: Wor
         <DeleteWorkout workout={workout} />
       </Box>
     </Page>
+  );
+}
+
+function ChangeDate({ workout }: { workout: Workout }) {
+  const savedDay = toDay(new Date(workout.startedAt));
+  const [open, setOpen] = useState(false);
+  const [day, setDay] = useState(savedDay);
+  const saveWorkout = useSaveWorkout();
+  return (
+    <>
+      <Button
+        onClick={() => {
+          setDay(savedDay);
+          setOpen(true);
+        }}
+      >
+        Change date
+      </Button>
+      <ConfirmDialog
+        open={open}
+        title="Change the date"
+        confirmLabel="Save date"
+        confirmColor="primary"
+        cancelLabel="Cancel"
+        busy={saveWorkout.isPending}
+        onConfirm={() =>
+          saveWorkout.mutate(moveWorkoutToDay(workout, day), { onSuccess: () => setOpen(false) })
+        }
+        onCancel={() => setOpen(false)}
+      >
+        <DayField value={day} onChange={setDay} />
+        {saveWorkout.isError && (
+          <ErrorMessage>The date wasn’t saved. Check your connection and try again.</ErrorMessage>
+        )}
+      </ConfirmDialog>
+    </>
   );
 }
 
