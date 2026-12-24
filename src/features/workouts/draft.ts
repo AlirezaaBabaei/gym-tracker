@@ -107,12 +107,16 @@ export function renameExercise(draft: Draft, exerciseId: string, name: string): 
   };
 }
 
-export function moveExerciseUp(draft: Draft, exerciseId: string): Draft {
+/** Moves an exercise one place up (-1) or down (1). At either end it stays put. */
+export function moveExercise(draft: Draft, exerciseId: string, step: -1 | 1): Draft {
   const index = draft.exercises.findIndex((exercise) => exercise.id === exerciseId);
   const exercise = draft.exercises[index];
-  if (index < 1 || !exercise) return draft;
-  const rest = draft.exercises.filter((other) => other.id !== exerciseId);
-  return { ...draft, exercises: rest.toSpliced(index - 1, 0, exercise) };
+  const target = index + step;
+  if (!exercise || target < 0 || target >= draft.exercises.length) return draft;
+  return {
+    ...draft,
+    exercises: draft.exercises.toSpliced(index, 1).toSpliced(target, 0, exercise),
+  };
 }
 
 function updateSets(

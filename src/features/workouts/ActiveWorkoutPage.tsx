@@ -136,6 +136,7 @@ function ActiveWorkout({ draft }: { draft: Draft }) {
                 recordsOf(sessionsOf(workouts, exercise.exerciseId)).heaviest?.set.weightKg ?? null
               }
               isFirst={index === 0}
+              isLast={index === draft.exercises.length - 1}
               onSetRemoved={(exerciseId, set, setIndex) =>
                 setRemovedSet({ exerciseId, set, index: setIndex })
               }

@@ -25,13 +25,17 @@ describe('workout draft', () => {
     expect(draft.exercises.map((exercise) => exercise.sets.length)).toEqual([3, 5]);
   });
 
-  it('moves an exercise up, and leaves the first one where it is', () => {
+  it('moves an exercise up and down, and no further than either end', () => {
     let draft = draftActions.addExercise(draftActions.createDraft('kg'), squat);
     draft = draftActions.addExercise(draft, row);
     const [rowId] = ids(draft, 1, 0);
-    draft = draftActions.moveExerciseUp(draft, rowId);
-    draft = draftActions.moveExerciseUp(draft, rowId);
-    expect(draft.exercises.map((exercise) => exercise.exerciseId)).toEqual(['row', 'squat']);
+    const order = () => draft.exercises.map((exercise) => exercise.exerciseId);
+    draft = draftActions.moveExercise(draft, rowId, -1);
+    draft = draftActions.moveExercise(draft, rowId, -1);
+    expect(order()).toEqual(['row', 'squat']);
+    draft = draftActions.moveExercise(draft, rowId, 1);
+    draft = draftActions.moveExercise(draft, rowId, 1);
+    expect(order()).toEqual(['squat', 'row']);
   });
 
   it('unticks a set when its numbers change', () => {

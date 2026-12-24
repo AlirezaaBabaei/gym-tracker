@@ -1,3 +1,4 @@
+import ArrowDownward from '@mui/icons-material/ArrowDownward';
 import ArrowUpward from '@mui/icons-material/ArrowUpward';
 import DeleteOutline from '@mui/icons-material/DeleteOutlined';
 import MoreVert from '@mui/icons-material/MoreVert';
@@ -12,11 +13,13 @@ type ExerciseMenuProps = {
   exerciseName: string;
   /** Missing for the first exercise, which is already at the top. */
   onMoveUp?: (() => void) | undefined;
+  /** Missing for the last exercise. */
+  onMoveDown?: (() => void) | undefined;
   onRemove: () => void;
 };
 
 /** Everything that acts on a whole exercise, kept well away from its sets. */
-export function ExerciseMenu({ exerciseName, onMoveUp, onRemove }: ExerciseMenuProps) {
+export function ExerciseMenu({ exerciseName, onMoveUp, onMoveDown, onRemove }: ExerciseMenuProps) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [askingToRemove, setAskingToRemove] = useState(false);
   const close = () => setAnchor(null);
@@ -44,6 +47,19 @@ export function ExerciseMenu({ exerciseName, onMoveUp, onRemove }: ExerciseMenuP
               <ArrowUpward />
             </ListItemIcon>
             Move up
+          </MenuItem>
+        )}
+        {onMoveDown && (
+          <MenuItem
+            onClick={() => {
+              close();
+              onMoveDown();
+            }}
+          >
+            <ListItemIcon>
+              <ArrowDownward />
+            </ListItemIcon>
+            Move down
           </MenuItem>
         )}
         <MenuItem

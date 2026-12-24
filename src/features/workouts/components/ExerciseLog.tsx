@@ -11,7 +11,7 @@ import {
   addSet,
   completeSet,
   editSet,
-  moveExerciseUp,
+  moveExercise,
   removeExercise,
   removeSet,
   reopenSet,
@@ -33,6 +33,7 @@ type ExerciseLogProps = {
   /** The heaviest this exercise has been lifted before, or null if never. */
   previousBestKg: number | null;
   isFirst: boolean;
+  isLast: boolean;
   onSetRemoved: (exerciseId: string, set: DraftSet, index: number) => void;
   update: (change: (draft: Draft) => Draft) => void;
 };
@@ -68,6 +69,7 @@ export function ExerciseLog({
   lastSets,
   previousBestKg,
   isFirst,
+  isLast,
   onSetRemoved,
   update,
 }: ExerciseLogProps) {
@@ -102,7 +104,10 @@ export function ExerciseLog({
         <ExerciseMenu
           exerciseName={exercise.exerciseName}
           onMoveUp={
-            isFirst ? undefined : () => update((draft) => moveExerciseUp(draft, exercise.id))
+            isFirst ? undefined : () => update((draft) => moveExercise(draft, exercise.id, -1))
+          }
+          onMoveDown={
+            isLast ? undefined : () => update((draft) => moveExercise(draft, exercise.id, 1))
           }
           onRemove={() => update((draft) => removeExercise(draft, exercise.id))}
         />
