@@ -1,3 +1,4 @@
+import Add from '@mui/icons-material/Add';
 import Search from '@mui/icons-material/Search';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -59,6 +60,14 @@ export function ExerciseBrowser({ renderRow, onCreated, recentIds = [] }: Exerci
 
   return (
     <Box>
+      <Button
+        variant="outlined"
+        startIcon={<Add />}
+        onClick={() => setCreating(true)}
+        sx={{ width: { xs: '100%', sm: 'auto' }, mb: 2 }}
+      >
+        Add your own exercise
+      </Button>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '2fr 1fr' }, gap: 1.5 }}>
         <TextField
           type="search"
@@ -118,16 +127,7 @@ export function ExerciseBrowser({ renderRow, onCreated, recentIds = [] }: Exerci
               Show more ({results.length - limit} left)
             </Button>
           )}
-          <Box sx={{ mt: 3, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2 }}>
-            <Typography>
-              {results.length === 0
-                ? 'No exercise matches that search.'
-                : 'Not the move you’re looking for?'}
-            </Typography>
-            <Button variant="outlined" onClick={() => setCreating(true)}>
-              Add your own
-            </Button>
-          </Box>
+          {results.length === 0 && <Typography>No exercise matches that search.</Typography>}
         </section>
       )}
     </Box>

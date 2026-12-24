@@ -119,7 +119,7 @@ describe('custom exercises', () => {
     openApp('/exercises');
 
     await user.type(await screen.findByRole('searchbox'), 'Garage sled push');
-    await user.click(await screen.findByRole('button', { name: 'Add your own' }));
+    await user.click(await screen.findByRole('button', { name: 'Add your own exercise' }));
     await user.selectOptions(screen.getByLabelText('Main muscle'), 'Quads');
     await user.click(screen.getByRole('button', { name: 'Save exercise' }));
     expect(await screen.findByRole('heading', { name: 'Garage sled push' })).toBeInTheDocument();
