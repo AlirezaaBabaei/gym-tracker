@@ -54,7 +54,7 @@ export function RepeatWorkout({ workout, prominent = false }: RepeatWorkoutProps
           onConfirm={() => void navigate('/workout')}
           onCancel={close}
         >
-          Finish or discard “{draft.name}” first. Then you can repeat this one.
+          Finish or delete “{draft.name}” first. Then you can repeat this one.
         </ConfirmDialog>
       ) : (
         <Dialog open={open} onClose={close} aria-labelledby={titleId} maxWidth="xs" fullWidth>

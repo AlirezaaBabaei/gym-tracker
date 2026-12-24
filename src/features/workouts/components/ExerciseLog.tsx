@@ -1,15 +1,16 @@
 import ArrowUpward from '@mui/icons-material/ArrowUpward';
-import DeleteOutline from '@mui/icons-material/DeleteOutlined';
 import EmojiEvents from '@mui/icons-material/EmojiEvents';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
+import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 import { EquipmentPicture } from '@/features/exercises/components/EquipmentPicture';
 import { isWeightOptional } from '@/features/exercises/exercise';
 import { fromKg, toKg, type WeightUnit } from '@/shared/lib/units';
+import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import {
   addSet,
   completeSet,
@@ -70,6 +71,7 @@ export function ExerciseLog({
   isFirst,
   update,
 }: ExerciseLogProps) {
+  const [askingToRemove, setAskingToRemove] = useState(false);
   const suggestions = exercise.sets.map((_, index) =>
     suggestValues(exercise, index, lastSets, unit),
   );
@@ -161,14 +163,21 @@ export function ExerciseLog({
               <ArrowUpward />
             </IconButton>
           )}
-          <IconButton
-            aria-label={`Remove ${exercise.exerciseName}`}
-            onClick={() => update((draft) => removeExercise(draft, exercise.id))}
-          >
-            <DeleteOutline />
-          </IconButton>
+          <Button color="error" onClick={() => setAskingToRemove(true)}>
+            Remove exercise
+          </Button>
         </Box>
       </Box>
+      <ConfirmDialog
+        open={askingToRemove}
+        title={`Remove ${exercise.exerciseName}?`}
+        confirmLabel="Yes, remove"
+        cancelLabel="No, keep it"
+        onConfirm={() => update((draft) => removeExercise(draft, exercise.id))}
+        onCancel={() => setAskingToRemove(false)}
+      >
+        The exercise and all its sets leave this workout.
+      </ConfirmDialog>
     </section>
   );
 }

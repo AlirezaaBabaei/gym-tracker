@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
@@ -53,6 +53,32 @@ describe('logging a workout', () => {
     await user.click(within(log).getByRole('button', { name: 'Set 1 done' }));
     expect(within(log).getByRole('alert')).toHaveTextContent('Enter the weight first.');
     expect(screen.queryByRole('button', { name: 'Finish workout' })).not.toBeInTheDocument();
+  });
+
+  it('removes one set on its own, and an exercise only after a yes', async () => {
+    const user = userEvent.setup();
+    openApp();
+    await user.click(await screen.findByRole('button', { name: 'Start workout' }));
+    const log = await addExercise(user, 'Barbell Squat');
+    await user.type(within(log).getByLabelText('Reps, set 1'), '5');
+    await user.type(within(log).getByLabelText('Reps, set 3'), '7');
+
+    await user.click(within(log).getByRole('button', { name: 'Remove set 1' }));
+    expect(within(log).queryByLabelText('Reps, set 3')).not.toBeInTheDocument();
+    expect(within(log).getByLabelText('Reps, set 2')).toHaveValue('7');
+
+    // The last set stays; the exercise has its own button.
+    await user.click(within(log).getByRole('button', { name: 'Remove set 1' }));
+    expect(within(log).queryByRole('button', { name: /^Remove set/ })).not.toBeInTheDocument();
+
+    await user.click(within(log).getByRole('button', { name: 'Remove exercise' }));
+    await user.click(await screen.findByRole('button', { name: 'No, keep it' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(within(log).getByLabelText('Reps, set 1')).toHaveValue('7');
+
+    await user.click(within(log).getByRole('button', { name: 'Remove exercise' }));
+    await user.click(await screen.findByRole('button', { name: 'Yes, remove' }));
+    expect(screen.queryByRole('region', { name: 'Barbell Squat' })).not.toBeInTheDocument();
   });
 
   it('keeps the workout in progress when the app is reopened', async () => {
@@ -126,7 +152,7 @@ describe('custom exercises', () => {
 
     await user.click(screen.getByRole('button', { name: 'Delete exercise' }));
     await user.click(
-      within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete exercise' }),
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Yes, delete' }),
     );
     await user.type(await screen.findByRole('searchbox'), 'Garage sled push');
     expect(await screen.findByText('No exercise matches that search.')).toBeInTheDocument();

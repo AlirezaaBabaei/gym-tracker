@@ -172,8 +172,8 @@ function DeleteWorkout({ workout }: { workout: Workout }) {
       <ConfirmDialog
         open={asking}
         title="Delete this workout?"
-        confirmLabel="Delete workout"
-        cancelLabel="Keep it"
+        confirmLabel="Yes, delete"
+        cancelLabel="No, keep it"
         busy={deleteWorkout.isPending}
         onConfirm={() =>
           deleteWorkout.mutate(workout.id, { onSuccess: () => void navigate('/history') })

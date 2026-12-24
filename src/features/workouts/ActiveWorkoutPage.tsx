@@ -147,7 +147,7 @@ function ActiveWorkout({ draft }: { draft: Draft }) {
             </ErrorMessage>
           )}
           <Button color="error" onClick={() => setDialog('discard')} sx={{ ml: -2 }}>
-            Discard workout
+            Delete workout
           </Button>
         </Box>
       </Box>
@@ -206,9 +206,9 @@ function ActiveWorkout({ draft }: { draft: Draft }) {
       </ConfirmDialog>
       <ConfirmDialog
         open={dialog === 'discard'}
-        title="Discard this workout?"
-        confirmLabel="Discard workout"
-        cancelLabel="Keep logging"
+        title="Delete this workout?"
+        confirmLabel="Yes, delete"
+        cancelLabel="No, keep it"
         onConfirm={() => {
           void navigate('/', { flushSync: true });
           discard();
