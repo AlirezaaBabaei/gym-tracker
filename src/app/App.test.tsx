@@ -147,6 +147,20 @@ describe('a past workout', () => {
   });
 });
 
+describe('exercise search', () => {
+  it('closes the phone keyboard on its search key, and keeps the results', async () => {
+    const user = userEvent.setup();
+    openApp('/exercises');
+    const search = await screen.findByRole('searchbox');
+    await user.type(search, 'Ab Roller');
+    expect(search).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(search).not.toHaveFocus();
+    expect(search).toHaveValue('Ab Roller');
+    expect(await screen.findByRole('link', { name: /^Ab Roller/ })).toBeInTheDocument();
+  });
+});
+
 describe('custom exercises', () => {
   it('renames one everywhere, including past workouts', async () => {
     const press = { id: 'my-press', name: 'My pres', muscle: 'chest', equipment: 'machine' };

@@ -69,23 +69,35 @@ export function ExerciseBrowser({ renderRow, onCreated, recentIds = [] }: Exerci
         Add your own exercise
       </Button>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '2fr 1fr' }, gap: 1.5 }}>
-        <TextField
-          type="search"
-          placeholder="Search exercises"
-          autoComplete="off"
-          value={filter.query}
-          onChange={(event) => changeFilter({ query: event.target.value })}
-          slotProps={{
-            htmlInput: { 'aria-label': 'Search exercises' },
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Search />
-                </InputAdornment>
-              ),
-            },
+        <Box
+          component="form"
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            // Results show while typing, so the keyboard's search key only has to
+            // close the keyboard.
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
           }}
-        />
+        >
+          <TextField
+            fullWidth
+            type="search"
+            placeholder="Search exercises"
+            autoComplete="off"
+            value={filter.query}
+            onChange={(event) => changeFilter({ query: event.target.value })}
+            slotProps={{
+              htmlInput: { 'aria-label': 'Search exercises', enterKeyHint: 'search' },
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        </Box>
         <SelectField
           label="Muscle"
           options={MUSCLE_OPTIONS}
