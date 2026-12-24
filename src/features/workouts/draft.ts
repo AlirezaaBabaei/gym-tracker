@@ -97,6 +97,16 @@ export function removeExercise(draft: Draft, exerciseId: string): Draft {
   return { ...draft, exercises: draft.exercises.filter((exercise) => exercise.id !== exerciseId) };
 }
 
+/** Follows a new name given to one of the user's own exercises. */
+export function renameExercise(draft: Draft, exerciseId: string, name: string): Draft {
+  return {
+    ...draft,
+    exercises: draft.exercises.map((exercise) =>
+      exercise.exerciseId === exerciseId ? { ...exercise, exerciseName: name } : exercise,
+    ),
+  };
+}
+
 export function moveExerciseUp(draft: Draft, exerciseId: string): Draft {
   const index = draft.exercises.findIndex((exercise) => exercise.id === exerciseId);
   const exercise = draft.exercises[index];

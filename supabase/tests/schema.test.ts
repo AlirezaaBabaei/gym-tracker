@@ -130,6 +130,24 @@ describe('row level security', () => {
     ).rejects.toThrow(/row-level security/);
   });
 
+  it('renames an exercise only in the user’s own history', async () => {
+    await actAs(ALI);
+    await save(payload([8]));
+    const names = async () =>
+      (await db.query('select exercise_name as name from workout_exercises')).rows;
+    const rename = (name: string) =>
+      db.query(
+        `update workout_exercises set exercise_name = $1 where exercise_id = 'barbell-squat'`,
+        [name],
+      );
+    await actAs(SAM);
+    await rename('Not mine');
+    await actAs(ALI);
+    expect(await names()).toEqual([{ name: 'Barbell Squat' }]);
+    await rename('Squat');
+    expect(await names()).toEqual([{ name: 'Squat' }]);
+  });
+
   it('gives signed-out visitors nothing', async () => {
     await actAs(null);
     await expect(db.query('select id from workouts')).rejects.toThrow(/permission denied/);

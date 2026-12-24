@@ -21,5 +21,14 @@ export function createLocalWorkoutStore(): WorkoutStore {
       const others = read().filter((other) => other.id !== workoutId);
       writeStorage(KEY, others);
     },
+    renameExercise: async (exerciseId, name) => {
+      const renamed = read().map((workout) => ({
+        ...workout,
+        exercises: workout.exercises.map((exercise) =>
+          exercise.exerciseId === exerciseId ? { ...exercise, exerciseName: name } : exercise,
+        ),
+      }));
+      writeStorage(KEY, renamed);
+    },
   };
 }

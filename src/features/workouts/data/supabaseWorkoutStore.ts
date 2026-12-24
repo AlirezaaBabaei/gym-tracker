@@ -79,5 +79,13 @@ export function createSupabaseWorkoutStore(supabase: SupabaseConnection): Workou
       const { error } = await supabase.from('workouts').delete().eq('id', workoutId);
       if (error) throw error;
     },
+
+    async renameExercise(exerciseId, name) {
+      const { error } = await supabase
+        .from('workout_exercises')
+        .update({ exercise_name: name })
+        .eq('exercise_id', exerciseId);
+      if (error) throw error;
+    },
   };
 }

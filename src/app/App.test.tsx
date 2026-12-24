@@ -140,6 +140,47 @@ describe('a past workout', () => {
 });
 
 describe('custom exercises', () => {
+  it('renames one everywhere, including past workouts', async () => {
+    const press = { id: 'my-press', name: 'My pres', muscle: 'chest', equipment: 'machine' };
+    localStorage.setItem(
+      'gymtracker.customExercises',
+      JSON.stringify([{ ...press, custom: true }]),
+    );
+    localStorage.setItem(
+      'gymtracker.workouts',
+      JSON.stringify([
+        {
+          id: 'push-day',
+          name: 'Push day',
+          startedAt: '2026-01-05T17:00:00.000Z',
+          finishedAt: '2026-01-05T18:00:00.000Z',
+          exercises: [
+            {
+              id: 'press',
+              exerciseId: 'my-press',
+              exerciseName: 'My pres',
+              sets: [{ id: 'press-1', weightKg: 60, reps: 8 }],
+            },
+          ],
+        },
+      ]),
+    );
+    const user = userEvent.setup();
+    openApp('/exercises/my-press');
+
+    await user.click(await screen.findByRole('button', { name: 'Change name' }));
+    const field = await screen.findByLabelText('Name');
+    await user.clear(field);
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await user.type(field, 'My press');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByRole('heading', { name: 'My press' })).toBeInTheDocument();
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await user.click(screen.getByRole('link', { name: 'History' }));
+    expect(await screen.findByText('My press')).toBeInTheDocument();
+  });
+
   it('adds one, finds it again, and deletes it', async () => {
     const user = userEvent.setup();
     openApp('/exercises');

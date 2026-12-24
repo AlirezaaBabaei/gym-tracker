@@ -5,6 +5,7 @@ import type { Equipment, Exercise, Muscle } from '../exercise';
 export type CustomExerciseStore = {
   list: () => Promise<Exercise[]>;
   add: (exercise: Exercise) => Promise<void>;
+  rename: (exerciseId: string, name: string) => Promise<void>;
   remove: (exerciseId: string) => Promise<void>;
 };
 
@@ -19,6 +20,12 @@ function createLocalStore(): CustomExerciseStore {
     list: () => Promise.resolve(read()),
     add: async (exercise) => {
       writeStorage(KEY, [...read(), exercise]);
+    },
+    rename: async (exerciseId, name) => {
+      const renamed = read().map((exercise) =>
+        exercise.id === exerciseId ? { ...exercise, name } : exercise,
+      );
+      writeStorage(KEY, renamed);
     },
     remove: async (exerciseId) => {
       const others = read().filter((exercise) => exercise.id !== exerciseId);
@@ -48,6 +55,10 @@ function createSupabaseStore(client: SupabaseConnection): CustomExerciseStore {
       const { error } = await client
         .from('custom_exercises')
         .insert({ id, name, muscle, equipment });
+      if (error) throw error;
+    },
+    async rename(exerciseId, name) {
+      const { error } = await client.from('custom_exercises').update({ name }).eq('id', exerciseId);
       if (error) throw error;
     },
     async remove(exerciseId) {

@@ -1,6 +1,8 @@
+import Edit from '@mui/icons-material/Edit';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { useState, type ReactNode } from 'react';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router';
@@ -23,6 +25,7 @@ import {
   type ExerciseSession,
   type SetRecord,
 } from './records';
+import { useRenameExercise } from './useRenameExercise';
 
 const back = { to: '/exercises', label: 'All exercises' };
 
@@ -60,6 +63,7 @@ export function ExercisePage() {
               {equipmentLabel(exercise.equipment)}
             </Typography>
             <Typography color="textSecondary">{muscleLabel(exercise.muscle)}</Typography>
+            {exercise.custom && <RenameExercise exercise={exercise} />}
           </div>
         </Box>
       )}
@@ -201,6 +205,63 @@ function SessionList({ sessions, unit }: SessionsProps) {
         ))}
       </Box>
     </section>
+  );
+}
+
+function RenameExercise({ exercise }: { exercise: Exercise }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState(exercise.name);
+  const renameExercise = useRenameExercise();
+  const trimmed = name.trim();
+
+  const save = () => {
+    if (!trimmed) return;
+    renameExercise.mutate(
+      { exerciseId: exercise.id, name: trimmed },
+      { onSuccess: () => setOpen(false) },
+    );
+  };
+
+  return (
+    <>
+      <Button
+        variant="outlined"
+        startIcon={<Edit />}
+        onClick={() => {
+          setName(exercise.name);
+          setOpen(true);
+        }}
+        sx={{ mt: 1.5 }}
+      >
+        Change name
+      </Button>
+      <ConfirmDialog
+        open={open}
+        title="Change the name"
+        confirmLabel="Save"
+        confirmColor="primary"
+        cancelLabel="Cancel"
+        busy={renameExercise.isPending || !trimmed}
+        onConfirm={save}
+        onCancel={() => setOpen(false)}
+      >
+        <TextField
+          label="Name"
+          autoFocus
+          autoComplete="off"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') save();
+          }}
+          helperText="Your past workouts show the new name too."
+          slotProps={{ htmlInput: { maxLength: 80 } }}
+        />
+        {renameExercise.isError && (
+          <ErrorMessage>The name wasn’t saved. Check your connection and try again.</ErrorMessage>
+        )}
+      </ConfirmDialog>
+    </>
   );
 }
 
