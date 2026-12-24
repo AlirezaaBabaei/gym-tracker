@@ -6,7 +6,7 @@ A web app for logging sets, reps and weight at the gym. It is built for a phone 
 - Repeat an earlier workout, with its numbers filled in or left empty
 - Log a workout for an earlier day, or change its date later
 - See which plates to load for barbell lifts
-- Search 741 exercises by name, muscle and equipment, or add your own
+- Search 741 exercises by name, muscle and equipment, or add your own and rename them later
 - Look back through your history, records and progress charts
 - Sign in to see the same data on every device
 

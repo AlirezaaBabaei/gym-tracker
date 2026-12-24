@@ -16,7 +16,8 @@ import { ErrorMessage } from '@/shared/ui/Message';
 import { Page } from '@/shared/ui/Page';
 import { ExerciseLog } from './components/ExerciseLog';
 import { ExercisePicker } from './components/ExercisePicker';
-import { addExercise, countDraftSets, toWorkout, type Draft } from './draft';
+import { RemovedSetMessage, type RemovedSet } from './components/RemovedSetMessage';
+import { addExercise, countDraftSets, restoreSet, toWorkout, type Draft } from './draft';
 import { useDraft } from './draftContext';
 import { useSaveWorkout, useWorkouts } from './useWorkouts';
 import { lastSetsOf } from './workout';
@@ -43,6 +44,7 @@ function ActiveWorkout({ draft }: { draft: Draft }) {
   const navigate = useNavigate();
   const now = useNow();
   const [dialog, setDialog] = useState<OpenDialog>(null);
+  const [removedSet, setRemovedSet] = useState<RemovedSet | null>(null);
   const setCounts = countDraftSets(draft);
 
   const save = () => {
@@ -134,6 +136,9 @@ function ActiveWorkout({ draft }: { draft: Draft }) {
                 recordsOf(sessionsOf(workouts, exercise.exerciseId)).heaviest?.set.weightKg ?? null
               }
               isFirst={index === 0}
+              onSetRemoved={(exerciseId, set, setIndex) =>
+                setRemovedSet({ exerciseId, set, index: setIndex })
+              }
               update={update}
             />
           ))}
@@ -185,6 +190,15 @@ function ActiveWorkout({ draft }: { draft: Draft }) {
         )}
       </Box>
 
+      <RemovedSetMessage
+        removed={removedSet}
+        unit={draft.unit}
+        onUndo={({ exerciseId, set, index }) => {
+          update((current) => restoreSet(current, exerciseId, set, index));
+          setRemovedSet(null);
+        }}
+        onClose={() => setRemovedSet(null)}
+      />
       <ExercisePicker
         open={dialog === 'picker'}
         workouts={workouts}

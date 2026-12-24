@@ -136,6 +136,11 @@ export function removeSet(draft: Draft, exerciseId: string, setId: string): Draf
   return updateSets(draft, exerciseId, (sets) => sets.filter((set) => set.id !== setId));
 }
 
+/** Puts a removed set back where it was. */
+export function restoreSet(draft: Draft, exerciseId: string, set: DraftSet, index: number): Draft {
+  return updateSets(draft, exerciseId, (sets) => sets.toSpliced(index, 0, set));
+}
+
 /** Changing a ticked set unticks it, so a half-typed number is never saved. */
 export function editSet(
   draft: Draft,

@@ -1,8 +1,9 @@
 import Check from '@mui/icons-material/Check';
-import RemoveCircleOutline from '@mui/icons-material/RemoveCircleOutlined';
+import DeleteOutline from '@mui/icons-material/DeleteOutlined';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import InputBase from '@mui/material/InputBase';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { useState, type ComponentProps } from 'react';
 import type { WeightUnit } from '@/shared/lib/units';
@@ -29,9 +30,9 @@ type SetRowProps = {
 
 export const setGridStyles = {
   display: 'grid',
-  gridTemplateColumns: '36px 20px minmax(0, 1fr) 80px 60px 48px',
+  gridTemplateColumns: '32px 26px minmax(0, 1fr) 78px 54px 44px',
   alignItems: 'center',
-  gap: 0.75,
+  gap: 0.5,
 };
 
 export function SetRow({
@@ -86,13 +87,11 @@ export function SetRow({
       >
         {/* On the far side from the tick, so one is never hit for the other. */}
         {onRemove ? (
-          <IconButton
-            aria-label={`Remove set ${number}`}
-            onClick={onRemove}
-            sx={{ width: 36, height: 44, color: 'inherit' }}
-          >
-            <RemoveCircleOutline fontSize="small" />
-          </IconButton>
+          <Tooltip title={`Remove set ${number}`} disableInteractive>
+            <IconButton onClick={onRemove} sx={{ width: 32, height: 44, color: 'inherit' }}>
+              <DeleteOutline fontSize="small" />
+            </IconButton>
+          </Tooltip>
         ) : (
           <span />
         )}

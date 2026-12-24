@@ -67,16 +67,24 @@ describe('logging a workout', () => {
     expect(within(log).queryByLabelText('Reps, set 3')).not.toBeInTheDocument();
     expect(within(log).getByLabelText('Reps, set 2')).toHaveValue('7');
 
+    expect(screen.getByText('Set 1 removed (5 reps)')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(within(log).getByLabelText('Reps, set 1')).toHaveValue('5');
+    expect(within(log).getByLabelText('Reps, set 3')).toHaveValue('7');
+    await user.click(within(log).getByRole('button', { name: 'Remove set 1' }));
+
     // The last set stays; the exercise has its own button.
     await user.click(within(log).getByRole('button', { name: 'Remove set 1' }));
     expect(within(log).queryByRole('button', { name: /^Remove set/ })).not.toBeInTheDocument();
 
-    await user.click(within(log).getByRole('button', { name: 'Remove exercise' }));
+    await user.click(within(log).getByRole('button', { name: 'Options for Barbell Squat' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Remove exercise' }));
     await user.click(await screen.findByRole('button', { name: 'No, keep it' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(within(log).getByLabelText('Reps, set 1')).toHaveValue('7');
 
-    await user.click(within(log).getByRole('button', { name: 'Remove exercise' }));
+    await user.click(within(log).getByRole('button', { name: 'Options for Barbell Squat' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Remove exercise' }));
     await user.click(await screen.findByRole('button', { name: 'Yes, remove' }));
     expect(screen.queryByRole('region', { name: 'Barbell Squat' })).not.toBeInTheDocument();
   });
