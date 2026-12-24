@@ -26,7 +26,7 @@ export function RemovedSetMessage({ removed, unit, onUndo, onClose }: RemovedSet
     <Snackbar
       key={removed.set.id}
       open
-      autoHideDuration={8000}
+      autoHideDuration={4000}
       onClose={(_, reason) => {
         // Tapping elsewhere keeps it, so there is time to notice a mistake.
         if (reason !== 'clickaway') onClose();
