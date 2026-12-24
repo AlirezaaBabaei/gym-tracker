@@ -1,4 +1,5 @@
 import Check from '@mui/icons-material/Check';
+import RemoveCircleOutline from '@mui/icons-material/RemoveCircleOutlined';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import InputBase from '@mui/material/InputBase';
@@ -22,14 +23,15 @@ type SetRowProps = {
   onEdit: (values: Partial<SetValues>) => void;
   onComplete: (values: SetValues) => void;
   onReopen: () => void;
+  /** Missing for the only set of an exercise, which can’t be removed on its own. */
+  onRemove?: (() => void) | undefined;
 };
 
 export const setGridStyles = {
   display: 'grid',
-  gridTemplateColumns: '24px minmax(0, 1fr) 88px 64px 48px',
+  gridTemplateColumns: '36px 20px minmax(0, 1fr) 80px 60px 48px',
   alignItems: 'center',
-  gap: 1,
-  pl: 1,
+  gap: 0.75,
 };
 
 export function SetRow({
@@ -43,6 +45,7 @@ export function SetRow({
   onEdit,
   onComplete,
   onReopen,
+  onRemove,
 }: SetRowProps) {
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -81,6 +84,18 @@ export function SetRow({
           else complete();
         }}
       >
+        {/* On the far side from the tick, so one is never hit for the other. */}
+        {onRemove ? (
+          <IconButton
+            aria-label={`Remove set ${number}`}
+            onClick={onRemove}
+            sx={{ width: 36, height: 44, color: 'inherit' }}
+          >
+            <RemoveCircleOutline fontSize="small" />
+          </IconButton>
+        ) : (
+          <span />
+        )}
         <Typography sx={{ fontWeight: 700 }}>{number}</Typography>
         <Typography noWrap color={set.done ? 'inherit' : 'textSecondary'}>
           {last ?? '–'}

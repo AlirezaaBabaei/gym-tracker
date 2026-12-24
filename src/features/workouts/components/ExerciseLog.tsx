@@ -78,7 +78,6 @@ export function ExerciseLog({
     exercise.sets[nextIndex]?.weight || (suggestions[nextIndex]?.weight ?? ''),
   );
   const record = findRecord(exercise, previousBestKg, unit);
-  const finalSet = exercise.sets.at(-1);
 
   return (
     <section aria-label={exercise.exerciseName}>
@@ -102,6 +101,7 @@ export function ExerciseLog({
       </Box>
 
       <Box aria-hidden="true" sx={{ ...setGridStyles, color: 'text.secondary', fontSize: 14 }}>
+        <span />
         <span>Set</span>
         <span>Last time</span>
         <Box sx={{ textAlign: 'center' }}>{unit}</Box>
@@ -129,6 +129,11 @@ export function ExerciseLog({
                 update((draft) => completeSet(draft, exercise.id, set.id, values))
               }
               onReopen={() => update((draft) => reopenSet(draft, exercise.id, set.id))}
+              onRemove={
+                exercise.sets.length > 1
+                  ? () => update((draft) => removeSet(draft, exercise.id, set.id))
+                  : undefined
+              }
             />
           );
         })}
@@ -147,11 +152,6 @@ export function ExerciseLog({
         <Button variant="outlined" onClick={() => update((draft) => addSet(draft, exercise.id))}>
           Add set
         </Button>
-        {finalSet && exercise.sets.length > 1 && (
-          <Button onClick={() => update((draft) => removeSet(draft, exercise.id, finalSet.id))}>
-            Remove set
-          </Button>
-        )}
         <Box sx={{ ml: 'auto', display: 'flex' }}>
           {!isFirst && (
             <IconButton
